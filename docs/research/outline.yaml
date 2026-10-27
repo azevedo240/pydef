@@ -1,0 +1,104 @@
+topic: "PYDEF — app de desktop (UI web + Python) para substituir o Adobe Acrobat num escritório, com bibliotecas de licença permissiva (sem AGPL) para permitir venda futura. Plataforma principal: Windows."
+time_range: "desde 2025"
+context:
+  required_features:
+    - ler e anotar (destacar, comentar, notas, desenho, carimbos)
+    - organizar páginas (juntar, dividir, rodar, reordenar, apagar, extrair)
+    - editar texto e imagens existentes
+    - formulários, assinaturas (Cartão de Cidadão / CMD), OCR, conversão para Word/Excel
+  deployment: app de desktop Windows, offline
+  license_constraint: evitar AGPL/GPL; preferir MIT/Apache/BSD/MPL; LGPL só com ligação dinâmica ou sidecar
+
+items:
+  # --- Visualização e anotação ---
+  - id: 1
+    name: "PDF.js 6.x (Mozilla)"
+    category: visualização/anotação
+    note: "Desde 2025: reorganizar/fundir páginas, verificação de assinaturas, comentários. Avaliar se cobre o 'Reader+'."
+  - id: 2
+    name: "EmbedPDF (PDFium WASM)"
+    category: visualização/anotação
+    note: "Viewer MIT com anotações e redação real; alternativa ao PDF.js com motor PDFium."
+  - id: 3
+    name: "PDFium / pypdfium2"
+    category: motor
+    note: "Renderização e edição de objetos de página em Python; base do OCRmyPDF 17."
+  - id: 4
+    name: "pdf-lib + PyPDFForm"
+    category: formulários/criação
+    note: "Preencher e criar formulários AcroForm, incorporar imagens, assinaturas desenhadas."
+  # --- Manipulação e edição ---
+  - id: 5
+    name: "pikepdf/qpdf + pypdf + pdfcpu"
+    category: manipulação de páginas
+    note: "Juntar, dividir, rodar, otimizar, cifrar, reparar."
+  - id: 6
+    name: "Edição de texto existente (linha de investigação)"
+    category: edição
+    note: "PDFium FPDFText, reescrita do fluxo de conteúdo (pikepdf/PDFBox), 'redigir e voltar a desenhar'; fontes em subconjunto. Maior lacuna face ao Acrobat."
+  - id: 7
+    name: "PDF4QT (MIT, C++/Qt)"
+    category: referência/componente
+    note: "Editor completo com Diff, assinaturas, OCR, PageMaster; referência permissiva."
+  - id: 8
+    name: "Apache PDFBox 3.x (Java sidecar)"
+    category: motor
+    note: "Edição de baixo nível, formulários, assinaturas, Preflight PDF/A; CVE-2026-23907."
+  # --- OCR e conformidade ---
+  - id: 9
+    name: "OCRmyPDF 17 + Tesseract + veraPDF"
+    category: OCR/PDF-A
+    note: "Cadeia OCR→PDF/A sem Ghostscript (AGPL)."
+  - id: 10
+    name: "PaddleOCR 3 / RapidOCR / Windows OCR"
+    category: OCR leve
+    note: "OCR moderno via ONNX Runtime; OCR nativo do Windows sem dependências."
+  - id: 11
+    name: "Modelos VLM de OCR (PaddleOCR-VL, olmOCR-2, dots.ocr, DeepSeek-OCR, GLM-OCR)"
+    category: OCR premium/IA
+    note: "Manuscritos e layouts difíceis; confirmar licenças de pesos e requisitos de GPU."
+  # --- Conversão e IA ---
+  - id: 12
+    name: "Docling + MarkItDown + OpenDataLoader PDF"
+    category: conversão estruturada/IA
+    note: "PDF→Markdown/JSON; etiquetagem de acessibilidade; base para Word e IA."
+  - id: 13
+    name: "Conversão Office: LibreOffice headless, python-docx, pdfplumber/Camelot/img2table (evitar pdf2docx)"
+    category: conversão Word/Excel
+    note: "PDF↔Word/Excel com licenças permissivas."
+  - id: 14
+    name: "LLM local + RAG (llama.cpp/Ollama/Foundry Local; Qwen3, Phi-4, Gemma 3; sqlite-vec/LanceDB)"
+    category: IA local
+    note: "Resumir, perguntar ao documento, traduzir, sem sair do PC (RGPD)."
+  # --- Assinaturas, redação, comparação ---
+  - id: 15
+    name: "pyHanko + Cartão de Cidadão (PKCS#11) + CMD/SCMD (AMA) + CSC + EU DSS"
+    category: assinatura digital
+    note: "PAdES, eIDAS, carimbo temporal, validação com listas de confiança da UE."
+  - id: 16
+    name: "Redação e comparação: Presidio + compare-pdf + PDF4QT Diff"
+    category: redação/comparação
+    note: "Sugestão de dados pessoais PT (NIF, IBAN), remoção real, diferenças entre versões."
+  # --- Plataforma ---
+  - id: 17
+    name: "Shell de desktop: Tauri 2 / PyTauri / Electron / pywebview + empacotamento e assinatura de código"
+    category: plataforma
+    note: "Tamanho do instalador, WebView2, PyInstaller/Nuitka, SmartScreen, Azure Artifact Signing."
+  # --- Concorrência e referência ---
+  - id: 18
+    name: "Stirling-PDF 2.0"
+    category: concorrente/referência
+    note: "Open-core MIT, apps de desktop, modelo de negócio e arquitetura."
+  - id: 19
+    name: "Concorrentes de desktop: PDF24, PDF-XChange, PDFgear, UPDF, Foxit, Okular, BentoPDF"
+    category: concorrente
+    note: "Funcionalidades, preços, IA; BentoPDF é AGPL (evitar integração)."
+  - id: 20
+    name: "Adobe Acrobat Studio + SDKs comerciais (Apryse, Nutrient)"
+    category: referência
+    note: "Funcionalidades e preços a bater; custo de 'comprar em vez de construir'."
+
+execution:
+  batch_size: 5
+  items_per_agent: 4
+  output_dir: ./results

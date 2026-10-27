@@ -1,0 +1,56 @@
+{
+  "basic_info": {
+    "name": "PDF4QT (Pdf4QtEditor, Pdf4QtViewer, Pdf4QtDiff, Pdf4QtPageMaster, PdfTool CLI)",
+    "category": "Reference / component - full open-source PDF editor and library (viewer, editor, compare, signatures, OCR, page organizer)",
+    "maintainer": "Jakub Melka (author and main maintainer, free-time project) and contributors; GitHub JakubMelka/PDF4QT.",
+    "latest_version": "v1.6.0.0 released 2026-06-14 (image compression in PageMaster, PageMaster UX refresh, editor/viewer improvements, scan-and-edit plugin foundation). Previous: v1.5.3.1 (2026-01-22), v1.5.2.0 (2025-09-20), v1.5.1.0 (2025-04-27), v1.5.0.0 (2025-03-09). OCR (Tesseract, issue #85) merged on master in Sep-Oct 2026, not yet in a tagged release.",
+    "activity": "Active: commits almost daily in October 2026 (OCR, checkbox and Blend2D fixes), 4 releases since 2025, about 1.5k GitHub stars, 151 forks, ~25 open issues. Bus-factor risk is high (essentially one maintainer working in his free time); repository includes AGENTS.md/CLAUDE.md suggesting AI-assisted development."
+  },
+  "business_info": {
+    "license": "MIT (relicensed from LGPL-3.0 on 2025-04-27).",
+    "license_scope": "Application and library code under MIT. Third-party runtime dependencies keep their own licenses: Qt 6 (LGPL-3.0 for the modules used: Core, Gui, Widgets, Svg, Xml, PrintSupport, TextToSpeech, Concurrent, Network), OpenSSL 3 (Apache-2.0), FreeType (FTL or GPL-2.0 dual - FTL chosen), libjpeg (IJG), OpenJPEG (BSD-2-Clause), LittleCMS (MIT), Blend2D (Zlib), zlib, libpng, Clipper2 (BSL-1.0), oneTBB (Apache-2.0), Tesseract (Apache-2.0) and Leptonica (BSD-2), tessdata models (Apache-2.0).",
+    "license_obligations": "MIT: keep copyright and permission notice. Qt LGPL-3.0: dynamic linking to Qt, allow users to replace Qt libraries, provide Qt source or written offer, include LGPL text, no anti-reverse-engineering clauses for Qt parts (or buy a Qt commercial license). FreeType FTL: credit in documentation. IJG libjpeg: attribution statement. Apache-2.0 components: LICENSE/NOTICE.",
+    "transitive_license_risk": "No AGPL/GPL hard dependency found: all used Qt modules are LGPL (no GPL-only modules such as Qt Charts). Main obligation is LGPL-3 for Qt; FreeType must be used under FTL (not GPL-2). Older releases before 2025-04-27 are LGPL-3.0 - use code from MIT-era commits only.",
+    "license_change_history": "LGPL-3.0 to MIT on 2025-04-27 (by the original author, to allow commercial use and avoid CLA). No CLA required now; contributions must be MIT. Risk of a reversal is low but a single-maintainer project could stall.",
+    "can_be_sold": "Yes - with conditions (MIT attribution; Qt LGPL-3 obligations if Qt is shipped).",
+    "cost": "Free.",
+    "business_model_reference": "N/A (non-commercial, free-time open source; no paid edition)."
+  },
+  "technical_features": {
+    "capabilities": "render: yes - own PDF renderer in C++ (Qt QPainter and optional Blend2D software backend, multithreaded, color management with LittleCMS, optional content, soft proofing, output preview/separations). annotate: yes - highlight, notes, free text, ink, shapes, stamps, hyperlinks, redact annotations; editing of annotations. page_ops: yes - PageMaster (ex DocPage Organizer): merge, split, insert, delete, reorder, rotate, crop pages, change page size, page labels, image compression on assembled output (1.6.0). text_edit: partial - Editor plugin 'edit page content' mode (since 1.4.0, 2024) converts page content into editable elements (text, lines, shapes, images) and regenerates the page content [uncertain fidelity for subset fonts]. forms: yes - AcroForm filling with appearance handling (checkbox fixes in 2026); static XFA read-only. signatures: yes - signature validation (adbe.pkcs7.detached, ETSI.CAdES.detached, certificate trust store) and digital signing with incremental update preserving existing signatures (PDFDocumentSigner). ocr: yes on master since Sep-Oct 2026 - Tesseract with searchable invisible text layer (optional build flag PDF4QT_ENABLE_OCR, on by default). conversion: limited - render to images, text extraction, audio book/text-to-speech; no Office conversion. compare: yes - Pdf4QtDiff. redaction: yes - Redact plugin and PdfTool redact command. Other: optimizer (compression, image optimization), encryption incl. public-key security, attachments, object inspector, dimensions/measurement tool, XMP metadata editing, scanner plugin, command-line PdfTool (info, render, text, attachments, redact, optimize, signatures verify and more).",
+    "text_edit_depth": "Page-content object editing (substitution by regenerating the content stream from editable elements). No paragraph reflow. Subset-font handling is weak by design: new/edited text needs fonts available to the editor [uncertain exact substitution logic].",
+    "redaction_type": "True removal: PDFRedact recompiles each page, clips away all content under the united redaction-annotation regions, fills the region with a colour and re-draws the remaining page content into a brand-new document via PDFDocumentBuilder (optionally copying title/metadata); hidden content is not carried over. Side effect: page content is regenerated through QPainter, so text structure/tags may be lost or converted [uncertain whether remaining text stays as text]. Option to remove invisible text exists (issue #224).",
+    "compare_capability": "Pdf4QtDiff compares two documents: text differences and visual/page differences with page matching and highlighted change regions; usable from GUI and command line. Exportable report: [uncertain] (on-screen visualization is primary).",
+    "ai_capabilities": "None (no LLM features). Text-to-speech and audio book export use OS speech engines via Qt TextToSpeech.",
+    "standards_compliance": "Supports PDF up to 2.0 reading [uncertain completeness]; signature validation for PKCS#7 and CAdES-based signatures; signing produces CMS signatures with incremental updates - full PAdES baseline levels (B-T/B-LT/B-LTA with timestamps and DSS/VRI) not documented [uncertain]. No PDF/A or PDF/UA validation/generation (XMP editing and PDF/UA export requested in issue #291).",
+    "pt_eid_integration": "No specific integration. Signing uses certificates from the application's certificate store/PKCS#12 via OpenSSL; Cartao de Cidadao via Windows certificate store/PKCS#11 not documented [uncertain]; no CMD/CSC remote signing; no EU trusted-list (LOTL) validation.",
+    "language_support_pt": "UI translations exist for several languages (Portuguese availability [uncertain]); OCR quality for Portuguese depends on Tesseract 'por' tessdata (good on clean scans, weaker on photos).",
+    "language": "C++20 with Qt 6 (recommended 6.9+); CMake/vcpkg build. No official Python bindings - integration via the PdfTool CLI or a custom C API/pybind11 wrapper.",
+    "windows_support": "Yes - primary platform: Windows x64 binaries (ZIP, MSI ~31 MB, MSIX ~31 MB) built with MSVC 2022 or MinGW; Linux via Flatpak/AppImage/AUR. Windows arm64 binaries not published [uncertain].",
+    "api_maturity": "Library (Pdf4QtLibCore/Pdf4QtLibWidgets) is substantial and well-structured but not marketed as a stable public SDK; API docs are limited to source comments; unit tests exist. CLI (PdfTool) is the most stable integration surface.",
+    "process_model": "Sidecar is the realistic model for PYDEF: call PdfTool / Pdf4QtDiff as external processes, or host a small custom C++ service linking Pdf4QtLibCore (Qt event loop, multithreaded internally). In-process Python embedding would require writing bindings and shipping Qt DLLs.",
+    "packaging_footprint": "Windows package about 30 MB (MSI/MSIX/ZIP) including Qt 6 DLLs, OpenSSL and other libs; Tesseract OCR adds tessdata models (por/eng fast ~2-15 MB each). Coexists with a Python/PyInstaller app as a separate folder; Qt DLLs must remain replaceable (LGPL).",
+    "model_footprint": "OCR: Tesseract LSTM models (tessdata_fast ~2-4 MB per language, tessdata_best ~10-15 MB), CPU-only, low RAM; no GPU required.",
+    "inference_runtime": "Tesseract (native C++ LSTM engine); no ONNX/PyTorch.",
+    "offline_privacy": "100% local desktop application; no telemetry found.",
+    "accuracy_benchmark": "No published benchmarks for PDF4QT itself; OCR accuracy equals Tesseract (known to be behind modern VLM/transformer OCR on OmniDocBench-style benchmarks)."
+  },
+  "market_positioning": {
+    "security_posture": "No CVEs found for PDF4QT in 2025-2026; however, it has its own C++ parser and renderer with smaller security-review coverage than PDFium (no known OSS-Fuzz integration [uncertain]); recent fixes are crash/compatibility oriented (e.g. Blend2D crash on cropped images, Oct 2026). Treat as untrusted-input risk; run in a separate process.",
+    "limitations": "Single-maintainer project; C++/Qt desktop UI does not match PYDEF's web UI + Python architecture; no Python bindings; text editing not Acrobat-grade (no reflow, limited font handling); OCR not yet in a stable release; no PAdES/eIDAS/CMD features; no Office conversion; redaction regenerates pages (may lose tags/structure); rendering fidelity and speed generally below PDFium on difficult files [uncertain]; Qt LGPL compliance needed if binaries are bundled.",
+    "build_vs_buy_score": "Use as reference (free) - reusing algorithms (diff, redaction, signing incremental update, page organizer UX) saves design time; integrating as a bundled sidecar is moderate effort; porting C++ code to Python is high effort.",
+    "pydef_role": "REFERENCE (optional sidecar). Best use: (1) design and algorithm reference with a permissive MIT license - study Pdf4QtDiff (text+visual compare), PDFRedact (true redaction by recompiling page content), PDFDocumentSigner (incremental signing with retry on reservation size), PageMaster UX and the optimizer; code can be legally reused with attribution. (2) Optional sidecar: ship PdfTool/Pdf4QtDiff as an external helper for compare or redaction if PYDEF's own Python implementation is not ready, accepting Qt LGPL-3 obligations (~30 MB). (3) Competitive benchmark for features an office expects. Do not make it the core engine: PYDEF should keep PDFium (render/text), pikepdf (structure) and a dedicated signing stack (pyHanko/DSS), because PDF4QT is single-maintainer, C++/Qt-only and lacks Python bindings."
+  },
+  "uncertain": [
+    "capabilities",
+    "text_edit_depth",
+    "redaction_type",
+    "compare_capability",
+    "standards_compliance",
+    "pt_eid_integration",
+    "language_support_pt",
+    "windows_support",
+    "security_posture",
+    "limitations"
+  ]
+}

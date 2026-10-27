@@ -1,0 +1,70 @@
+{
+  "basic_info": {
+    "name": "PDFium / pypdfium2",
+    "category": "engine (rendering, text extraction, page and page-object manipulation; Python binding)",
+    "maintainer": "PDFium: Google (Chromium team), upstream at pdfium.googlesource.com; prebuilt binaries: bblanchon/pdfium-binaries (MIT build scripts); pypdfium2: pypdfium2-team (lead maintainer geisserml/mara004).",
+    "latest_version": "pypdfium2 5.14.0 (2026-10-04, PDFium pin chromium/8076); previous 5.13.0 (2026-08-13), 5.12.1 (2026-07-17). PDFium binaries chromium/8111 (2026-10-19) via pdfium-binaries (weekly builds).",
+    "activity": "pypdfium2: roughly monthly releases, ~20.7M PyPI downloads/week (dependency of OCRmyPDF 17, docTR, Docling and many RAG/OCR tools), ~840 stars; small team (bus-factor risk, but heavy ecosystem reliance). PDFium: continuous upstream development tied to Chrome releases; pdfium-binaries publishes weekly. Abandonment risk low."
+  },
+  "business_info": {
+    "license": "pypdfium2: Apache-2.0 OR BSD-3-Clause; PDFium: BSD-3-Clause (some parts Apache-2.0); pdfium-binaries scripts: MIT.",
+    "license_scope": "pypdfium2 code: Apache-2.0/BSD-3-Clause; docs/examples: CC-BY-4.0. Bundled pdfium binary carries PDFium BSD-3-Clause plus third-party licenses shipped in BUILD_LICENSES: FreeType (FTL), ICU (Unicode license), lcms2 (MIT), libjpeg-turbo (IJG/BSD-3/zlib), OpenJPEG (BSD-2), libpng, zlib, libtiff, abseil (Apache-2.0), HarfBuzz (MIT), AGG 2.3, fast_float, simdutf, dragonbox; V8/XFA builds add V8 (BSD-3). One LGPL-3.0-or-later test PDF exists in the source tree (from img2pdf) but is a test resource, not part of wheels [uncertain]. No models or runtime terms.",
+    "license_obligations": "Ship PDFium's LICENSE and all BUILD_LICENSES texts with the binary distribution (wheels already include them); FreeType FTL requires a credit line in documentation ('Portions of this software are copyright The FreeType Project'); Apache/BSD notices for pypdfium2. No copyleft, no linking restrictions, no user/revenue limits.",
+    "transitive_license_risk": "Low. No GPL/AGPL in the default wheels. Important contrast: PyMuPDF/MuPDF (AGPL) and Ghostscript (AGPL) are avoided; OCRmyPDF 17 (MPL-2.0) can use pypdfium2 as rasterizer so Ghostscript is no longer strictly required.",
+    "license_change_history": "Stable permissive licensing for years (PDFium BSD since open-sourcing in 2014); no changes; very low risk.",
+    "can_be_sold": "Yes - permissive; include notices.",
+    "cost": "Free.",
+    "business_model_reference": "Not a commercial product. Commercial PDFium-based SDKs (Foxit, which donated PDFium's origins; various .NET wrappers) sell support/extended features; pypdfium2 is community-run."
+  },
+  "technical_features": {
+    "capabilities": {
+      "render": "Yes - high-fidelity rendering (same engine as Chrome) to PIL/NumPy bitmaps, with forms/annotations rendering, grayscale, crop/rotation, scale; fast and suitable for thumbnails, previews and OCR rasterization.",
+      "annotate": "Raw API (FPDFAnnot_*): create/read/modify annotations (highlight, ink, square, text, stamp...), set appearance streams; few high-level helpers.",
+      "page_ops": "Yes - import/merge pages (FPDF_ImportPages), delete, move (FPDF_MovePages), rotate, new pages, N-up (FPDF_ImportNPagesToOne), save as copy (incremental flag available).",
+      "text_edit": "Page-object level: create text objects with loaded fonts, change text of existing text objects (FPDFText_SetText), remove/transform objects, regenerate content stream.",
+      "forms": "Read fields; set values via annotation/form APIs and form-fill environment; render forms; flatten (FPDFPage_Flatten); XFA only with V8/XFA builds.",
+      "signatures": "Read-only: enumerate signature objects (contents, byte range, sub-filter, reason, signing time, DocMDP permission). No signing, no validation.",
+      "ocr": "No (used as the rasterizer feeding Tesseract in OCRmyPDF 17).",
+      "conversion": "PDF to images only.",
+      "compare": "No (building block for visual/text diffs).",
+      "redaction": "No built-in redaction API."
+    },
+    "text_edit_depth": "Content-stream object replacement (not reflow): text objects can be replaced or re-texted, but existing subset fonts often lack needed glyphs, so edited text needs a newly embedded font and manual positioning; no paragraph reflow.",
+    "redaction_type": "None built in. A real-removal implementation can be built on page-object APIs (remove text/image/path objects intersecting the area, regenerate content), but partial-glyph splitting and image pixel erasure need custom code; metadata/XMP cleanup should be done with pikepdf.",
+    "compare_capability": "None; provides rendering and text-with-coordinates to build visual and text diffs.",
+    "ai_capabilities": "None (commonly used as the PDF loader/rasterizer for AI/OCR pipelines such as Docling, docTR, OCRmyPDF).",
+    "standards_compliance": "Broad ISO 32000 parsing/rendering incl. many PDF 2.0 features; no PDF/A or PDF/UA validation/generation; no PAdES/eIDAS; can read signature dictionaries only.",
+    "pt_eid_integration": "None (combine with pyHanko for Cartao de Cidadao/CMD signing).",
+    "language_support_pt": "N/A for NLP; Unicode text extraction handles Portuguese diacritics correctly.",
+    "language": "C++ core; Python via pypdfium2 (ctypes, helpers + raw API). Other bindings: Rust (pdfium-render), .NET, JS/WASM (EmbedPDF runtime, @hyzyla/pdfium).",
+    "windows_support": "Official wheels for win_amd64, win_arm64 and win32 (~3.7-3.9 MB each, 5.14.0); no compiler needed.",
+    "api_maturity": "Helpers (PdfDocument, PdfPage, PdfTextPage, PdfImage, page objects, attachments, bookmarks) are well documented on readthedocs; anything else is the raw C API via ctypes, which is powerful but low-level and memory-management sensitive. Breaking changes occur across majors (v4 -> v5); many PDFium APIs are 'experimental' tier upstream, so pypdfium2 pins binaries for ABI safety.",
+    "process_model": "In-process via ctypes. PDFium is not thread-safe: no concurrent calls even on different documents - use a global lock or a process pool. A malformed PDF that crashes PDFium kills the host process, so running it in a worker/sidecar process is advisable for untrusted files.",
+    "packaging_footprint": "Wheel ~4 MB (compressed); unpacked pdfium.dll roughly 10 MB [uncertain]. Works with PyInstaller (hook support in pyinstaller-hooks-contrib) and Nuitka [uncertain]; no external runtime.",
+    "model_footprint": "N/A.",
+    "inference_runtime": "N/A.",
+    "offline_privacy": "100% local, no network access or telemetry.",
+    "accuracy_benchmark": "N/A (engine). Used as default rasterizer in OCRmyPDF 17 (--rasterizer auto prefers pypdfium)."
+  },
+  "market_positioning": {
+    "security_posture": "PDFium has a steady stream of memory-safety CVEs found via Chrome fuzzing, e.g. use-after-free CVE-2026-11303..11307 (fixed Chrome 149, June 2026) and CVE-2026-17875/CVE-2026-18012 (fixed Chrome 151, July 2026). Upstream fixes are fast, pdfium-binaries rebuilds weekly, but pypdfium2 releases pin a specific build (5.14.0 pins 8076), so there is lag; outside Chrome's sandbox there is no isolation. 5.14.0 also hardened buffer-reader input handling. Mitigation: track releases, process isolation for untrusted PDFs.",
+    "limitations": "No signing/validation, no OCR, no redaction, no encryption on save, limited high-level annotation/form helpers, not thread-safe, text editing limited by fonts, XFA only in V8 builds, ABI-sensitive raw API; process crash on engine faults.",
+    "build_vs_buy_score": "Low effort for rendering, text extraction, page operations and thumbnails; medium for annotations/forms through raw API; high for true redaction and text editing built on page objects.",
+    "pydef_role": "USE - core Python engine of PYDEF and the permissive replacement for PyMuPDF: page rendering (thumbnails, previews, print rasterization), text extraction with coordinates, page reorganization/merge/split server-side, page-object operations (stamps, images, watermarks, foundation for real redaction), and rasterizer for OCRmyPDF 17 so Ghostscript (AGPL) is not needed. Pair with pikepdf (MPL-2.0) for structural edits/encryption/metadata and pyHanko (MIT) for PAdES signatures. Run inside a worker process with a lock/pool; keep the same PDFium family as EmbedPDF if that viewer is chosen for consistent rendering."
+  },
+  "sources": [
+    "https://github.com/pypdfium2-team/pypdfium2/releases/tag/5.14.0",
+    "https://github.com/pypdfium2-team/pypdfium2#licensing and REUSE.toml, BUILD_LICENSES/",
+    "https://pypdfium2.readthedocs.io/en/stable/python_api.html#incompatibility-with-threading",
+    "https://pypi.org/project/pypdfium2/5.14.0/ (Windows wheels)",
+    "https://github.com/bblanchon/pdfium-binaries/releases",
+    "https://ocrmypdf.readthedocs.io/en/latest/releasenotes/version17.html",
+    "https://bugzilla.redhat.com/show_bug.cgi?id=2485271 (CVE-2026-11304 PDFium UAF)",
+    "https://app.opencve.io/cve/CVE-2026-17875",
+    "https://pypistats.org/packages/pypdfium2"
+  ],
+  "uncertain": [
+    "license_scope",
+    "packaging_footprint"
+  ]
+}

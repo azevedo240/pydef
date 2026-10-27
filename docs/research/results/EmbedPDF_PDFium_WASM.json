@@ -1,0 +1,78 @@
+{
+  "basic_info": {
+    "name": "EmbedPDF (PDFium WASM viewer SDK)",
+    "category": "viewer (rendering, annotation, true redaction, forms, page operations; PDFium compiled to WASM)",
+    "maintainer": "CloudPDF LTD (company behind the CloudPDF product); lead developer Bob Singor (~2,550 of the commits), small set of contributors and corporate sponsors.",
+    "latest_version": "Stable: v2.15.1 (2026-09-16, MIT, v2 branch). Next major: v3.0.0-next.15 pre-release (2026-10-14, Apache-2.0); README warns v3 is not yet recommended for production.",
+    "activity": "Very active: releases every few weeks, pushes daily (last 2026-10-23), ~4.6k stars, ~250 open issues, ~387k weekly npm downloads of @embedpdf/engines. Risk: strong dependence on one lead developer and on CloudPDF's open-core strategy; large v2->v3 rewrite in progress."
+  },
+  "business_info": {
+    "license": "MIT (v2.x releases on npm, e.g. 2.15.1); Apache-2.0 (v3 / main branch since 2026-07-20), except cloudpdf/server which is FCL-1.0-ALv2.",
+    "license_scope": "SDK packages (@embedpdf/*), CloudPDF client libraries, examples: MIT (v2) / Apache-2.0 (v3). Engine: 'EmbedPDF Runtime', a fork of PDFium (BSD-3-Clause/Apache-2.0 upstream; new EPDF extension files Apache-2.0) with its third-party deps (FreeType, libjpeg-turbo, OpenJPEG, lcms, zlib, etc.). Optional AI models downloaded from Hugging Face at runtime: PP-DocLayoutV3 ONNX (Apache-2.0, PaddlePaddle) and Table Transformer structure recognition ONNX (MIT, Microsoft) [uncertain]. CloudPDF server: Fair Core License (source-available, requires license key, no competing use, converts to Apache-2.0 two years after each release). Docs prose CC-BY-4.0, doc code samples MIT-0, brand assets all rights reserved.",
+    "license_obligations": "MIT/Apache notices for EmbedPDF packages (Apache: include LICENSE + NOTICE, mark modifications); PDFium and its third-party licenses in the about/notices file (FreeType FTL credit clause); fonts packages' licenses (Noto-type fonts, typically OFL) [uncertain]; model licenses if the AI plugin is used; no use of 'EmbedPDF'/'CloudPDF' trademarks. Do not ship or run cloudpdf/server (FCL) without a commercial license.",
+    "transitive_license_risk": "Low for the browser SDK: no GPL/AGPL dependencies found; PDFium fork is permissive. The only non-permissive component is the FCL-licensed CloudPDF server, which PYDEF does not need. Verify font packages and any CDN-fetched assets.",
+    "license_change_history": "Initial commit Jan 2025 under MIT; relicensed to Apache-2.0 on 2026-07-20; former 'EE' browser packages opened as Apache-2.0 on 2026-07-26; repo restructured with FCL server in Aug 2026. Shows an active open-core company: moderate risk that future premium features land in FCL/commercial parts; already-released MIT/Apache versions stay usable.",
+    "can_be_sold": "Yes - the viewer SDK (v2 MIT or v3 Apache-2.0) can be embedded in a sold product. Not the CloudPDF server (FCL).",
+    "cost": "Free for the SDK; optional sponsorship; CloudPDF server/SaaS requires a paid license.",
+    "business_model_reference": "Open-core / fair-source: permissive client SDK + commercial CloudPDF server (license key or signed certificate for air-gapped installs) and SaaS. Public pricing not found [uncertain]."
+  },
+  "technical_features": {
+    "capabilities": {
+      "render": "Yes - PDFium (EmbedPDF Runtime) in WASM inside a Web Worker; tiling, virtualized scrolling, thumbnails, zoom/rotate/spread, print; framework adapters for React, Vue, Svelte, Preact, vanilla (Angular in v3).",
+      "annotate": "Yes - highlight/underline/strikeout/squiggly, ink, shapes, free text, sticky notes, stamps, attachments, history (undo/redo), annotation appearance export, flatten.",
+      "page_ops": "Engine API: deletePage, extractPages, importPages, merge/mergePages, rotate, createDocument; v3 page-edit plugin (rotate/move/delete/insert with history).",
+      "text_edit": "No editing of existing text in v2 (can add images/objects and FreeText); v3 runtime is described as 'PDFium, extended for editing' but no text-edit plugin is released [uncertain].",
+      "forms": "Fill AcroForm fields (setFormFieldValue/State), regenerate widget appearances, rename/share fields; v3 adds core-form and an Acrobat-JavaScript compatibility VM.",
+      "signatures": "v2: visual signatures (drawn = Ink, typed/uploaded = Stamp annotations) and reading existing signature objects (getSignatures). v3 (pre-release): core-signature parses/verifies detached CMS (PKCS#7/CAdES-B), validates trust chains, builds signatures from a raw signer and signs signature fields through a 'signer port'.",
+      "ocr": "No text OCR. AI package offers layout detection and table-structure recognition only.",
+      "conversion": "No format conversion (export/save PDF, print).",
+      "compare": "No.",
+      "redaction": "Yes - true redaction (text selection or area marks, pending queue, REDACT annotations, commit applies permanent removal). Also encryption set/remove, metadata, bookmarks, attachments, search."
+    },
+    "text_edit_depth": "None in the stable release (overlay via FreeText/stamps only); no content-stream text replacement or reflow; subset-font handling not addressed.",
+    "redaction_type": "Real removal: the runtime's EPDF redact API applies REDACT annotations per ISO 32000-2 (Redact overlay /RO or synthesized /IC + /OverlayText), removes content under the regions including text, image pixels and vector paths (path redactor), removes intersecting annotations/popups and detaches removed widgets from AcroForm. Metadata/hidden-text (XMP, document info, outlines) cleanup is not documented [uncertain].",
+    "compare_capability": "None.",
+    "ai_capabilities": "@embedpdf/ai: ONNX-based pipelines for document layout detection (PP-DocLayoutV3) and table-structure recognition (Table Transformer), in browser and Node, through plugin-ai-manager/plugin-layout-analysis. No summarization, Q&A, translation or entity extraction.",
+    "standards_compliance": "PDFium-level ISO 32000 support for viewing; redaction follows ISO 32000-2 Redact annotation semantics; v3 signing/validation targets CMS/CAdES-B (PAdES B-B level at best) [uncertain]; no LTV (B-LT/B-LTA), no PDF/A or PDF/UA validation/generation.",
+    "pt_eid_integration": "None built in. The v3 signer port could in principle delegate signing to a Python backend that talks to Cartao de Cidadao/CMD (e.g. via pyHanko), but this is not documented [uncertain].",
+    "language_support_pt": "i18n plugin with a 'pt' locale in the v3 viewer (likely Brazilian/generic Portuguese, not pt-PT specific) [uncertain]; text rendering/search of Portuguese fine.",
+    "language": "TypeScript/JavaScript; PDFium compiled to WASM (Emscripten); native runtime build for Node (used by CloudPDF server). No Python binding.",
+    "windows_support": "Architecture-independent in WebView2/Chromium (x64 and arm64) or Electron/Tauri; requires WASM + Web Workers.",
+    "api_maturity": "v2: plugin architecture, headless hooks and ready-made viewer, decent docs at embedpdf.com, but younger than PDF.js and with frequent minor releases. v3: major redesign (core-*, plugin/*, cloudpdf/*) in pre-release with breaking changes.",
+    "process_model": "In-process in the WebView; PDFium WASM runs in a dedicated Web Worker (PDFium is not thread-safe, so one engine per worker). Optional remote engine (CloudPDF) - not wanted for PYDEF.",
+    "packaging_footprint": "@embedpdf/pdfium ~7.5 MB unpacked (WASM engine), @embedpdf/snippet ~9.7 MB unpacked; optional font packages (CJK ones are large); AI models are separate downloads (tens of MB) [uncertain]. No extra runtime on Windows 11 beyond WebView2.",
+    "model_footprint": "Optional: PP-DocLayoutV3 FP16 ONNX and quantized Table Transformer ONNX, CPU via WASM/WebGPU; exact sizes and RAM not documented [uncertain].",
+    "inference_runtime": "ONNX Runtime (onnxruntime-web in browser, onnxruntime-node).",
+    "offline_privacy": "Processing is local in the WebView, but defaults fetch fallback fonts from a CDN (cdn-fonts.ts) and AI models from Hugging Face - for offline/GDPR use PYDEF must self-host fonts and models. No telemetry found [uncertain]. Avoid the CloudPDF remote engine.",
+    "accuracy_benchmark": "N/A (no published benchmarks for the layout/table models within EmbedPDF)."
+  },
+  "market_positioning": {
+    "security_posture": "No EmbedPDF-specific CVEs found; inherits PDFium memory-safety bugs (e.g. Chrome 149/151 PDFium use-after-free CVE-2026-11303..11307, CVE-2026-17875, CVE-2026-18012), mitigated by the WASM sandbox and worker isolation. Risk: a downstream fork must merge upstream fixes promptly; cadence of security syncs not documented. SECURITY.md present.",
+    "limitations": "v3 not production-ready; v2 will become legacy; single lead developer; open-core licensing shifts; no OCR, no compare, no existing-text editing; CDN/HF fetches by default; WASM memory limits on very large PDFs; custom PDFium fork diverges from upstream (behavior and security lag).",
+    "build_vs_buy_score": "Low-to-medium: gives in-viewer true redaction, page ops and forms without building them; integration with a Python backend requires an adapter. Building equivalent PDFium-WASM redaction in-house would be high effort.",
+    "pydef_role": "OPTIONAL (strong alternative / complement to PDF.js). Use pinned v2.15.x (MIT) if PYDEF wants in-viewer true redaction, page operations and the same PDFium engine as the Python backend (pypdfium2) for identical rendering and coordinates; re-evaluate v3 (Apache-2.0, digital signing/validation) when it reaches stable. Run a pilot comparing PDF.js and EmbedPDF on office documents; keep the redaction authority server-side in Python for auditability. Self-host fonts/models and never use the FCL CloudPDF server."
+  },
+  "sources": [
+    "https://github.com/embedpdf/embed-pdf-viewer (README, LICENSE, LICENSING.md, commit history of LICENSE)",
+    "https://github.com/embedpdf/embed-pdf-viewer/releases (v2.15.1, v3.0.0-next.15)",
+    "https://github.com/embedpdf/runtime (PDFium fork; public/epdf_redact.h)",
+    "https://www.embedpdf.com/docs/react/headless/plugins/plugin-redaction",
+    "https://www.embedpdf.com/docs/react/headless/plugins/plugin-signature",
+    "https://github.com/embedpdf/embed-pdf-viewer/blob/v2/packages/engines/src/lib/pdfium/engine.ts",
+    "https://github.com/embedpdf/embed-pdf-viewer/blob/v2/packages/ai/src/lib/runtime/model-registry.ts",
+    "https://www.npmjs.com/package/@embedpdf/pdfium"
+  ],
+  "uncertain": [
+    "license_scope",
+    "license_obligations",
+    "business_model_reference",
+    "capabilities",
+    "redaction_type",
+    "standards_compliance",
+    "pt_eid_integration",
+    "language_support_pt",
+    "packaging_footprint",
+    "model_footprint",
+    "offline_privacy"
+  ]
+}

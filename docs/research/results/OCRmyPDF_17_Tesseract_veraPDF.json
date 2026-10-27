@@ -1,0 +1,80 @@
+{
+  "basic_info": {
+    "name": "OCRmyPDF 17 + Tesseract 5.5 + veraPDF (OCR to PDF/A chain without Ghostscript)",
+    "category": "OCR / PDF-A conversion pipeline (OCR engine + PDF/A producer + independent PDF/A/UA validator)",
+    "maintainer": "OCRmyPDF: James R. Barlow and community (github.com/ocrmypdf/OCRmyPDF); pikepdf (PDF/A prepare/validate backend): James R. Barlow; Tesseract: tesseract-ocr community (Stefan Weil, Zdenko Podobny et al.; Windows builds by UB Mannheim); veraPDF: veraPDF Consortium / Open Preservation Foundation + PDF Association + Dual Lab",
+    "latest_version": "OCRmyPDF v17.13.0 (GitHub release 2026-09-28; docs already list v17.13.1 with pikepdf[pdfa]>=10.17); pikepdf 10.17.0 (2026-10-11); Tesseract 5.5.3 (2026-07-24; previous 5.5.2 2025-12-26, 5.5.1 2025-05-25); veraPDF 1.30.3 (2026-10-09)",
+    "activity": "Very active. OCRmyPDF shipped ~25 point releases in the 17.x series during 2026 (17.0 through 17.13), commits daily (dependabot merges on 2026-10-23), ~35k GitHub stars, ~67 open issues; essentially a single lead maintainer (bus-factor risk) but long track record since 2013. pikepdf releases every 1-3 weeks in late 2026 with a large new PDF/A module. Tesseract: slow but steady patch releases (5.5.x), commits on 2026-10-24; LSTM engine is mature, no new major engine development. veraPDF: funded consortium, 1.30.x releases in 2026, low abandonment risk."
+  },
+  "business_info": {
+    "license": "OCRmyPDF: MPL-2.0; pikepdf: MPL-2.0; Tesseract: Apache-2.0; veraPDF: GPL-3.0-or-later OR MPL-2.0 (dual, recipient chooses); Ghostscript (now optional, to avoid): AGPL-3.0 or Artifex commercial",
+    "license_scope": "Code: OCRmyPDF/pikepdf MPL-2.0 (file-level weak copyleft), qpdf (inside pikepdf) Apache-2.0, Tesseract Apache-2.0, veraPDF dual GPLv3/MPLv2 (choose MPL-2.0). Models: Tesseract traineddata (tessdata, tessdata_fast, tessdata_best incl. 'por') are published under Apache-2.0. Runtime/CLI: no separate EULA or telemetry terms; veraPDF needs a Java runtime (choose an OpenJDK build such as Eclipse Temurin, GPLv2+Classpath Exception). Optional OCRmyPDF helpers have their own licenses: unpaper GPL-2.0, pngquant GPL-3.0 (commercial license available), jbig2enc Apache-2.0, Ghostscript AGPL-3.0.",
+    "license_obligations": "MPL-2.0 (OCRmyPDF, pikepdf, veraPDF-as-MPL): ship notices, make source of the MPL-covered files (and any modifications to those files) available; your own proprietary code can remain closed. Apache-2.0 (Tesseract, qpdf, pypdfium2/PDFium, uharfbuzz): include LICENSE and NOTICE files, state changes. LGPL-3.0 Python deps of OCRmyPDF (fpdf2 LGPL-3.0-only, img2pdf LGPL-3.0): ship as separate replaceable modules (normal pip/site-packages layout or unpacked folder, not frozen into a single obfuscated binary), provide license text and allow relinking/replacement; avoid static freezing into a onefile PyInstaller exe without a way to replace them. No user or revenue limits on any component.",
+    "transitive_license_risk": "Main hidden risks: (1) Ghostscript (AGPL-3.0) - OCRmyPDF 17 makes it optional; with --pdfa-backend internal (v17.13+) Ghostscript is never invoked, but with --output-type auto/ghostscript and Ghostscript installed it will be used as fallback, so PYDEF must not bundle gswin64c and should force the internal backend. (2) LGPL-3.0 runtime deps: fpdf2 (text-layer renderer since 17.0) and img2pdf (image to PDF) - acceptable with dynamic/replaceable packaging. (3) Optional GPL tools: unpaper (GPL-2.0, --clean), pngquant (GPL-3.0, --optimize 2/3) - do not bundle; jbig2enc is Apache-2.0 and fine. (4) ocrmypdf[heic] extra (pillow-heif) bundles libheif (LGPL) and possibly x265 (GPL) - opt-in only since 17.12, leave out. (5) Leptonica (BSD-2) and Tesseract deps on Windows UB Mannheim build include libarchive/libcurl etc. under permissive licenses [uncertain]. No PyMuPDF dependency.",
+    "license_change_history": "No license changes: OCRmyPDF moved from GPLv3 to MPL-2.0 in 2019 (v9) and has stayed MPL-2.0; Tesseract Apache-2.0 since 2006; veraPDF dual GPLv3/MPLv2 since inception. Low risk of future relicensing (community/consortium projects, many contributors). Ghostscript remains AGPL.",
+    "can_be_sold": "Yes, with conditions: MPL-2.0/Apache-2.0 notices and source of MPL files, LGPL fpdf2/img2pdf kept replaceable, and Ghostscript/unpaper/pngquant not bundled (use --pdfa-backend internal, --rasterizer pypdfium).",
+    "cost": "Free (all open source). Optional paid: Artifex Ghostscript commercial license if Ghostscript fallback is ever needed; pngquant commercial license; veraPDF commercial support via its members.",
+    "business_model_reference": "Not a competitor. Community open source; OCRmyPDF maintainer accepts sponsorship and offers paid consulting; veraPDF is consortium-funded (originally EU PREFORMA project) with commercial support from members (Dual Lab, PDF Association). Acrobat's equivalent (Scan & OCR + Preflight PDF/A) is bundled in Acrobat Pro subscription."
+  },
+  "technical_features": {
+    "capabilities": {
+      "render": "Not a viewer. OCRmyPDF rasterizes pages internally for OCR via pypdfium2 (BSD/Apache, default since 17.0 when available) or Ghostscript (optional).",
+      "annotate": "No.",
+      "page_ops": "Limited: automatic rotation (--rotate-pages via Tesseract OSD), deskew (--deskew), page selection (--pages), clean background (--clean needs GPL unpaper).",
+      "text_edit": "No (adds invisible text layer only).",
+      "forms": "No form editing; preserves existing forms/annotations when converting (17.13.1 fixed hangs on shared form resources).",
+      "signatures": "No; OCR/PDF-A conversion invalidates existing digital signatures (OCRmyPDF refuses or warns on signed PDFs unless forced) [uncertain].",
+      "ocr": "Yes - core function. Tesseract 5 LSTM OCR adds searchable invisible text layer (hOCR rendered with fpdf2 + uharfbuzz since 17.0); --skip-text / --redo-ocr / --force-ocr modes; sidecar text output; 100+ languages incl. Portuguese ('por'); plugin API for other OCR engines (e.g. community EasyOCR/PaddleOCR plugins).",
+      "conversion": "Image (JPEG/PNG/TIFF) to PDF via img2pdf; PDF to PDF/A-1b/2b/3b; optional optimization (JPEG/PNG recompression, JBIG2 lossless); --tagged-pdf-mode (17.1). No Office conversion.",
+      "compare": "No.",
+      "redaction": "No."
+    },
+    "text_edit_depth": "None. OCRmyPDF only overlays an invisible text layer (render mode 3) over the original image; it does not edit content streams for user editing. Fonts: uses its own glyphless/Noto fonts for the OCR layer (17.9 can use any installed Noto font for missing glyphs).",
+    "redaction_type": "Not applicable (no redaction). Note: OCRmyPDF discards embedded thumbnails and Adobe search indexes (17.6) and can strip/replace metadata during PDF/A conversion, but this is not a redaction feature.",
+    "compare_capability": "None.",
+    "ai_capabilities": "None built in. Produces searchable text (and sidecar .txt) that can feed PYDEF's AI layer (summaries, Q&A, NER). Tesseract is classical LSTM OCR, not an LLM.",
+    "standards_compliance": "PDF/A generation: PDF/A-1b, 2b, 3b (OCRmyPDF output types pdfa-1/2/3). Since 17.13 the Ghostscript-free 'speculative' path uses pikepdf.pdfa prepare + validator (repairs output intents to sRGB, adds CIDSet for PDF/A-1, handles PDF/A-3 attachments, named destinations, annotation flags); files not approved fall back to Ghostscript under 'auto' or fail with exit code 10 under '--pdfa-backend internal'. Validation: veraPDF is the industry-reference open validator (PDF/A-1..4 all levels, PDF/UA-1 and PDF/UA-2, WCAG 2.2 machine-checkable subset) - use it as independent QA/validation, not generation. No PAdES, no PDF/UA generation (only basic tagging mode).",
+    "pt_eid_integration": "None (out of scope). Note that PDF/A conversion must happen before any PAdES signing with Cartao de Cidadao/CMD, otherwise signatures are broken.",
+    "language_support_pt": "Good for printed European Portuguese: Tesseract 'por' traineddata (fast/best) handles accents and cedilla well on clean scans (typically >95-98% character accuracy on good 300 dpi print [uncertain]); weak on handwriting, low-quality faxes and complex tables. No NER/NIF/IBAN detection (needs separate layer).",
+    "language": "OCRmyPDF and pikepdf: Python (>=3.11, 3.12+ recommended) with C++ (qpdf via pybind11) in pikepdf; Tesseract: C++ (CLI and C API; Python via subprocess or tesserocr Cython binding); veraPDF: Java (CLI, REST server, Java library).",
+    "windows_support": "Windows x64 officially supported (32-bit unsupported). Install Tesseract via winget (tesseract-ocr.tesseract)/UB Mannheim installer/Chocolatey; OCRmyPDF via uv/pip; Ghostscript no longer required. 17.13 fixed process-worker crash on Windows; 17.11 removed spurious WinError 2 warnings and PROGRAMFILES crash; 17.7.1 fixed Windows slowdown. Windows arm64: pikepdf and pypdfium2 publish win_arm64 wheels [uncertain]; Tesseract arm64 Windows binaries are not officially provided by UB Mannheim (x64 runs under emulation) [uncertain]. veraPDF runs anywhere with Java 8+ (x64/arm64 JDKs available).",
+    "api_maturity": "High. OCRmyPDF has a stable CLI and Python API (ocrmypdf.ocr()), documented on readthedocs, with pluggy plugin hooks; 17.0 introduced breaking change (hooks receive OcrOptions/pydantic model instead of argparse.Namespace; lossy JBIG2 removed). 17.11 allows concurrent in-process jobs (readers-writer lock on plugin state). pikepdf.pdfa API is new (2026) and evolving quickly. Tesseract CLI/API very stable. veraPDF CLI and REST API are mature and widely used in archives.",
+    "process_model": "OCRmyPDF runs in-process (Python API) but spawns Tesseract as a subprocess per page and uses a process pool for parallelism (multiprocessing on Windows uses spawn; call from a dedicated worker/sidecar process to avoid UI stalls and to isolate crashes). Recommended for PYDEF: run OCRmyPDF in a background Python worker process; Tesseract as bundled tesseract.exe sidecar; veraPDF as Java CLI sidecar or long-running REST server (startup JVM cost ~1-2 s).",
+    "packaging_footprint": "OCRmyPDF + Python deps (pikepdf, pypdfium2, fpdf2, uharfbuzz, Pillow, pdfminer.six, pydantic): ~60-90 MB unpacked [uncertain]. Tesseract Windows x64 binaries + DLLs ~40-60 MB plus traineddata: por+eng fast ~5 MB, best ~25 MB (each language extra). veraPDF: ~25-30 MB of JARs plus a JRE (jlink-trimmed ~40-60 MB, full JRE ~150 MB+) - heaviest part; can be optional download. Works with PyInstaller onedir/Nuitka standalone (ship Tesseract next to exe and set TESSDATA_PREFIX / PATH); MSIX feasible. Avoid onefile because of LGPL replaceability and subprocess paths.",
+    "model_footprint": "Tesseract LSTM models are tiny: per-language traineddata 1-15 MB (fast vs best); RAM ~100-300 MB per worker; CPU only (no GPU needed); roughly 1-3 s per A4 page at 300 dpi per core, scaled across cores with -j [uncertain].",
+    "inference_runtime": "Tesseract native C++ LSTM engine (CPU, uses AVX2/AVX512/NEON SIMD; OpenMP optional). No ONNX/PyTorch.",
+    "offline_privacy": "100% local, no telemetry in OCRmyPDF, Tesseract or veraPDF CLI (veraPDF GUI has optional update check [uncertain]). GDPR-friendly: documents never leave the machine.",
+    "accuracy_benchmark": "Tesseract is a classical baseline: strong on clean printed text, weak on complex layouts, tables, formulas and handwriting; in modern document-parsing benchmarks (OmniDocBench, olmOCR-Bench) VLM-based OCR models clearly outperform pipeline Tesseract-style OCR [uncertain - Tesseract is usually not listed directly in those leaderboards]. veraPDF is the reference validator used to test conformance (aligned with the PDF Association's Isartor/veraPDF corpora)."
+  },
+  "market_positioning": {
+    "security_posture": "Removing Ghostscript eliminates the riskiest component (Ghostscript has a steady stream of RCE/sandbox-escape CVEs, e.g. CVE-2023-36664, CVE-2024-29510). OCRmyPDF 17.x shipped security hardening: 17.12 --sidecar refuses to overwrite input, 17.10 hardened watcher (no symlink following), 17.8 stdout protection, 17.4.2 avoided vulnerable Pillow pin. pikepdf/qpdf parse untrusted PDFs in-process (fuzzed by OSS-Fuzz) and pypdfium2 bundles Google PDFium (patched with Chrome). Tesseract only sees rasterized images (low risk). Run OCR in a sandboxed worker process with timeouts for malicious PDFs.",
+    "limitations": "Tesseract quality is limited for handwriting, poor scans, multi-column/complex tables and stamps; no layout/structure (only text layer). Ghostscript-free PDF/A path rejects some inputs (exit code 10 with --pdfa-backend internal) - PYDEF needs a fallback UX (keep as normal PDF or offer optional user-installed Ghostscript at user's own license). pikepdf PDF/A validator is new and not as complete as veraPDF (some features reported as 'unsupported'). veraPDF requires Java (installer size) and validates only; it does not fix files. OCRmyPDF breaks existing digital signatures. Single maintainer for OCRmyPDF/pikepdf. Optional features --clean (unpaper) and lossy PNG (pngquant) are GPL and should be excluded. Windows arm64 Tesseract not first-class.",
+    "build_vs_buy_score": "Strong 'use, do not build': 2-5 days to integrate the existing chain versus months to build OCR + PDF/A conformance; commercial alternatives (ABBYY FineReader Engine, Adobe PDF Services, Apryse OCR module) cost thousands per year.",
+    "pydef_role": "USE as the default 'Scan & OCR / Save as PDF/A' engine. Recommended architecture: (1) PYDEF background worker calls ocrmypdf.ocr(..., output_type='pdfa-2', pdfa_backend='internal', rasterizer='pypdfium', language='por+eng', skip_text/redo_ocr per user choice) - Ghostscript is never called, keeping the product free of AGPL; (2) bundle Tesseract 5.5.x x64 (UB Mannheim build) with por/eng tessdata_fast by default and tessdata_best as optional download; (3) on exit code 10 (not approvable as PDF/A without Ghostscript) save a normal searchable PDF and tell the user; (4) offer veraPDF (MPL-2.0 option, with a trimmed JRE) as an optional 'Validate PDF/A / PDF/UA' add-on and as CI QA for PYDEF's own outputs; (5) keep OCR engine pluggable via OCRmyPDF plugin hooks so RapidOCR/PaddleOCR or VLM OCR can replace Tesseract for hard documents. Avoid: Ghostscript, unpaper, pngquant, ocrmypdf[heic]. Comply with MPL-2.0/Apache NOTICE files and LGPL replaceability for fpdf2/img2pdf."
+  },
+  "sources": [
+    "https://ocrmypdf.readthedocs.io/en/latest/releasenotes/version17.html",
+    "https://ocrmypdf.readthedocs.io/en/latest/installation.html",
+    "https://github.com/ocrmypdf/OCRmyPDF/releases",
+    "https://pypi.org/project/ocrmypdf/",
+    "https://github.com/pikepdf/pikepdf/releases",
+    "https://pypi.org/project/pikepdf/",
+    "https://github.com/tesseract-ocr/tesseract/releases",
+    "https://github.com/UB-Mannheim/tesseract/wiki",
+    "https://verapdf.org/home/",
+    "https://github.com/veraPDF/veraPDF-library/releases",
+    "https://pypi.org/project/fpdf2/",
+    "https://pypi.org/project/img2pdf/",
+    "https://pypi.org/project/pypdfium2/"
+  ],
+  "uncertain": [
+    "transitive_license_risk",
+    "capabilities.signatures",
+    "language_support_pt",
+    "windows_support",
+    "packaging_footprint",
+    "model_footprint",
+    "offline_privacy",
+    "accuracy_benchmark"
+  ]
+}

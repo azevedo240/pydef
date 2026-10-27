@@ -1,0 +1,84 @@
+{
+  "basic_info": {
+    "name": "PaddleOCR 3 (PP-OCRv6) / RapidOCR / Windows native OCR (Windows.Media.Ocr and Windows AI TextRecognizer)",
+    "category": "Lightweight OCR engines (modern deep-learning OCR via ONNX Runtime; OS-native OCR without bundled dependencies)",
+    "maintainer": "PaddleOCR / PaddleX / PaddlePaddle: Baidu (PaddlePaddle team); RapidOCR: RapidAI open-source community (lead SWHL) - repackages PaddleOCR models as ONNX/OpenVINO/MNN etc.; Windows.Media.Ocr and Microsoft.Windows.AI.Imaging.TextRecognizer: Microsoft (Python projections via pywinrt community, MIT)",
+    "latest_version": "PaddleOCR 3.7.0 (2026-06-11, introduces PP-OCRv6 tiny/small/medium); PaddlePaddle framework 3.4.0 on GitHub (2026-09-11; PyPI paddlepaddle 3.3.1, 2026-03-26); RapidOCR 3.10.0 (2026-10-08, default PP-OCRv6 small + onnxruntime); onnxruntime 1.31.0 (2026-10-09); Windows.Media.Ocr: part of Windows 10/11 (pywinrt package winrt-Windows.Media.Ocr 10.0.28000.x, 2026-10-24); Windows App SDK text recognition docs updated 2026-10-01 (winui3-Microsoft.Windows.AI.Imaging 3.2.1 on PyPI, 2025-06-06)",
+    "activity": "PaddleOCR: extremely popular (~91.6k GitHub stars), frequent 3.x releases in 2026 (3.4.1 Apr, 3.5 Apr, 3.6 May, 3.7 Jun), Baidu-funded; no tagged release since June but repo pushed Sept 2026. RapidOCR: ~8.3k stars, monthly releases (3.9.0 Jun, 3.9.1 Jul, 3.9.2 Jul, 3.10.0 Oct 2026), commits daily, small core team (bus factor on SWHL) but backed by sponsors; widely used as Docling's default OCR. Windows OCR: OS component maintained by Microsoft; legacy Windows.Media.Ocr is stable/frozen, new TextRecognizer (Windows AI APIs) actively developed for Copilot+ PCs."
+  },
+  "business_info": {
+    "license": "PaddleOCR: Apache-2.0; PaddleX: Apache-2.0; PaddlePaddle: Apache-2.0; RapidOCR: Apache-2.0; ONNX Runtime: MIT; OpenVINO: Apache-2.0; pywinrt projections (winrt-*, winui3-*): MIT; Windows OCR APIs: proprietary OS component (Windows license)",
+    "license_scope": "Code: all Apache-2.0/MIT. Weights: official PaddlePaddle Hugging Face model cards for PP-OCRv5/PP-OCRv6 (including official ONNX exports PaddlePaddle/PP-OCRv6_*_onnx) are tagged Apache-2.0; RapidOCR added MODEL_LICENSES.md (v3.10, Oct 2026) confirming its converted PaddleOCR-derived ONNX artifacts are Apache-2.0 with Baidu copyright attribution and no non-commercial restriction. Runtime: ONNX Runtime MIT (DirectML EP uses DirectML redistributable under Microsoft license), OpenVINO Apache-2.0. Windows OCR: no redistribution - the app calls OS APIs covered by the end user's Windows license; language packs installed via Windows capabilities; TextRecognizer model delivered by Windows Update/Windows App SDK on Copilot+ PCs.",
+    "license_obligations": "Apache-2.0: include LICENSE and NOTICE, keep Baidu/PaddleOCR copyright and RapidOCR attribution for bundled models (per MODEL_LICENSES.md), mark modifications. MIT (onnxruntime, pywinrt): include copyright notice; onnxruntime ships ThirdPartyNotices.txt that must be included. No user/revenue limits. Windows OCR: none beyond Windows SDK/App SDK terms (Windows App SDK is MIT for the open parts; experimental channel APIs cannot be shipped to the Store).",
+    "transitive_license_risk": "Low. RapidOCR deps: pyclipper (BSL-1.0), opencv-python-headless (Apache-2.0 since OpenCV 4.5; wheels bundle FFmpeg LGPL-2.1 - dynamic, acceptable), Shapely (BSD-3, bundles GEOS LGPL-2.1 dynamically), numpy (BSD), omegaconf (BSD-3), PyYAML (MIT), Pillow (MIT-CMU), requests (Apache-2.0), colorlog (MIT), tqdm (MPL-2.0/MIT); optional python-bidi (LGPL-3.0, only for Arabic). PaddleOCR 3 pulls PaddleX with large optional extras (doc parser, genai client, python-docx/pptx/openpyxl - all MIT/BSD); PaddleOCR-VL/doc-parser extras may pull vLLM/transformers (Apache-2.0) [uncertain]. No AGPL/GPL hard dependencies found; no PyMuPDF/Ghostscript in RapidOCR core (PaddleX PDF reading uses pypdfium2 Apache/BSD [uncertain]).",
+    "license_change_history": "No changes: PaddleOCR Apache-2.0 since 2020, RapidOCR Apache-2.0 since 2021; RapidOCR clarified model licensing in Oct 2026 (issue #739). Low risk of relicensing (Baidu strategy is open models to drive PaddlePaddle adoption; forks remain Apache).",
+    "can_be_sold": "Yes. PaddleOCR/RapidOCR code and PP-OCR weights are Apache-2.0 (attribution + NOTICE). Windows OCR can be used freely by an app running on the customer's Windows (nothing to redistribute).",
+    "cost": "Free. Optional: Baidu commercial support/AI Studio cloud; Windows OCR included with Windows (TextRecognizer requires Copilot+ PC hardware).",
+    "business_model_reference": "Not competitors. Baidu uses PaddleOCR as open-source funnel for PaddlePaddle/Baidu AI Cloud (paid APIs, AI Studio). RapidOCR: community, donations/backers. Microsoft: OS feature to promote Copilot+ PCs and Windows AI platform. Reference: ABBYY FineReader Engine and Acrobat OCR are paid; these give comparable printed-text OCR for free."
+  },
+  "technical_features": {
+    "capabilities": {
+      "render": "No (consume images; PDF pages must be rasterized by PYDEF, e.g. with pypdfium2).",
+      "annotate": "No.",
+      "page_ops": "Indirect: text-line orientation classifier and PaddleOCR document orientation/unwarping models (PP-LCNet doc orientation, UVDoc) can drive auto-rotate/deskew.",
+      "text_edit": "No.",
+      "forms": "No (PaddleOCR PP-ChatOCR/KIE pipelines can extract key fields, not fill forms).",
+      "signatures": "No.",
+      "ocr": "Yes - core. PaddleOCR/RapidOCR: text detection + line recognition with polygons, confidence, optional word/char boxes (RapidOCR return_word_box), angle classification; PP-OCRv6 single multilingual model (ch, en, ja + 46 Latin-script languages including pt). PaddleOCR 3 also offers PP-StructureV3 (layout, tables, formulas, reading order to Markdown/JSON) and PaddleOCR-VL. Windows.Media.Ocr: lines/words with bounding boxes per installed language (pt-PT available as Windows OCR capability Language.OCR~~~pt-PT); max image dimension 10000 px. TextRecognizer (Windows AI): lines, words, polygons, confidence, NPU-accelerated.",
+      "conversion": "PaddleOCR 3 PP-StructureV3 / doc-parser: image/PDF to Markdown/JSON (and doc2md extra to DOCX/PPTX/XLSX inputs); RapidOCR: OCR only (sister projects RapidTable, RapidLayout, RapidDoc for structure). Windows OCR: none.",
+      "compare": "No.",
+      "redaction": "No (but word boxes enable PYDEF to locate text in scanned pages for true redaction of image regions)."
+    },
+    "text_edit_depth": "None - these engines only output text and coordinates; PYDEF must create the invisible text layer itself (e.g. via OCRmyPDF plugin hook, pikepdf/fpdf2 or pdf-lib) or feed boxes into its own editor.",
+    "redaction_type": "Not applicable; provides coordinates that a redaction module can use to burn out image regions in scanned PDFs.",
+    "compare_capability": "None.",
+    "ai_capabilities": "OCR only. PaddleOCR 3 adds PP-ChatOCRv4 (key information extraction using an external LLM such as ERNIE, requires API/LLM) and PaddleOCR-VL (VLM document parser, see separate VLM item). No summarization/Q&A in RapidOCR or Windows OCR.",
+    "standards_compliance": "None directly (no PDF/A/UA/PAdES). Output is text + boxes; PDF/A text layers must be produced by PYDEF/OCRmyPDF.",
+    "pt_eid_integration": "None (out of scope).",
+    "language_support_pt": "PP-OCRv6 (small/medium/tiny) lists 'pt' among the 50 languages of its unified model (RapidOCR default_models.yaml), so diacritics (a, a, c, o, e etc.) are handled by one model mixing Portuguese and English; older PP-OCRv5 'latin' rec model also covers Portuguese. Quality on European Portuguese printed docs expected good [uncertain - no public pt-PT benchmark]. Windows.Media.Ocr has a pt-PT recognizer (verified installed on a Windows 11 pt-PT machine); accuracy decent on clean screenshots/print, weaker on noisy scans. No NER/NIF/IBAN.",
+    "language": "PaddleOCR: Python (plus C++ deploy, serving); RapidOCR: Python package plus C++, Java, C#, Go, Rust-style community ports and ONNX models usable from any ONNX Runtime binding; Windows OCR: WinRT API (C#, C++/WinRT; Python via pywinrt 'winrt-Windows.Media.Ocr', 'winui3-Microsoft.Windows.AI.Imaging', or the small 'winocr' wrapper; also callable from PowerShell).",
+    "windows_support": "RapidOCR + onnxruntime: Windows x64 and arm64 wheels (onnxruntime 1.31 publishes win_amd64 and win_arm64 for CPython 3.11-3.14); DirectML EP (onnxruntime-directml, x64) for any DX12 GPU; OpenVINO (win_amd64) for Intel CPU/iGPU/NPU. PaddleOCR 3 with PaddlePaddle: Windows x64 CPU and CUDA wheels, no Windows arm64 [uncertain]; with engine='onnxruntime' (PaddleOCR >=3.5) can avoid PaddlePaddle. Windows.Media.Ocr: Windows 10 1809+/11, x64 and arm64, CPU, language pack must be installed (Add-WindowsCapability Language.OCR~~~pt-PT~0.0.1.0 needs admin). Windows AI TextRecognizer: runs exclusively on devices with an NPU (Copilot+ PCs), Windows 11 24H2+, Windows App SDK 1.7+, model installed via EnsureReadyAsync; likely requires package identity (MSIX/sparse package) [uncertain].",
+    "api_maturity": "RapidOCR: simple, stable Python API (RapidOCR()(img) -> boxes, txts, scores), YAML config, lazy model load (3.10), model routing by language; good docs (rapidai.github.io), frequent but compatible releases. PaddleOCR 3: large API surface (PaddleOCR, PPStructureV3, PaddleOCRVL pipelines) with breaking changes from 2.x to 3.x (2025) and new unified 'engine' option in 3.5; documentation extensive (paddleocr.ai) but heavy. Windows.Media.Ocr: very stable since 2015, minimal API. TextRecognizer: new, graduated from experimental channel; API may still evolve [uncertain].",
+    "process_model": "RapidOCR/onnxruntime: in-process Python (ONNX Runtime sessions are thread-safe for concurrent Run calls; RapidOCR 3.10 locks lazy model load); recommended in a background worker process to keep UI responsive and cap RAM. PaddleOCR with PaddlePaddle: in-process but heavy, better as separate worker/sidecar (or PaddleX serving HTTP). Windows OCR: in-process WinRT call via pywinrt (async, requires apartment init); no extra process; TextRecognizer may need packaged app context.",
+    "packaging_footprint": "RapidOCR route: rapidocr wheel (<1 MB) + onnxruntime (~15-20 MB DLL on Windows) + opencv-python-headless (~40 MB) + numpy/shapely/pyclipper (~30 MB) + models (PP-OCRv6 small det 9.9 MB + rec 21.2 MB; tiny 1.8+4.5 MB; medium 62+76.6 MB) => ~100-130 MB total, works with PyInstaller/Nuitka (set model_root_dir to bundled folder). PaddleOCR + PaddlePaddle CPU: paddlepaddle wheel ~100-200 MB plus PaddleX and model downloads (hundreds of MB with structure pipelines) - too heavy for default install [uncertain]. Windows OCR: 0 MB bundled (only pywinrt projection wheels, a few MB); language packs downloaded by Windows. MSIX-friendly.",
+    "model_footprint": "PP-OCRv6: tiny 1.5M params (~6 MB ONNX det+rec), small ~7.7M (rec 5.2M per card) (~31 MB), medium 34.5M (~139 MB). CPU latency per image on Xeon 8350C (official): ONNX Runtime tiny 0.22 s, small 0.61 s, medium 3.31 s; OpenVINO tiny 0.20 s, small 0.59 s, medium 1.40 s. RAM typically 300-800 MB for small on CPU [uncertain]. GPU optional (CUDA/DirectML/TensorRT); NPU via OpenVINO (Intel) or Windows ML [uncertain]. Windows.Media.Ocr: tiny OS model, CPU, fast (<1 s/page). TextRecognizer: OS-managed model on NPU.",
+    "inference_runtime": "RapidOCR: ONNX Runtime (default; CPU, CUDA, DirectML, CANN, CoreML EPs), OpenVINO, PaddlePaddle, PyTorch, TensorRT, MNN. PaddleOCR 3: PaddlePaddle (default), ONNX Runtime and Hugging Face Transformers via 'engine' option (3.5+), OpenVINO/TensorRT via high-performance inference plugin. Windows: built-in Windows.Media.Ocr engine (CPU) and Windows AI APIs on NPU (Windows ML stack).",
+    "offline_privacy": "All run 100% locally once models are present. Caveats: RapidOCR downloads models on first use from modelscope.cn (China) and PaddleOCR/PaddleX from Hugging Face/BOS/AIStudio/ModelScope - PYDEF must pre-bundle models and set model_root_dir / PADDLE_PDX_MODEL_SOURCE to avoid network calls (GDPR). No telemetry known in RapidOCR/PaddleOCR [uncertain]. Windows OCR is local; Windows itself has OS telemetry per user's diagnostic settings.",
+    "accuracy_benchmark": "PaddleOCR in-house multi-scenario benchmark (PP-OCRv6 docs): recognition W-Avg medium 83.2, small 81.3, tiny 73.5 vs PP-OCRv5_server 78.1; detection Hmean medium 86.2 vs v5 server 81.6; Baidu claims medium surpasses Qwen3-VL-235B and GPT-5.5 on its text-recognition benchmark (vendor claim). PP-StructureV3 scores well on OmniDocBench among pipeline tools (vendor-reported) [uncertain]. No independent public benchmark for Windows.Media.Ocr; Microsoft states TextRecognizer is faster and more accurate than the legacy OcrEngine."
+  },
+  "market_positioning": {
+    "security_posture": "RapidOCR 3.10 hardened model loading (torch weights_only=True, SHA256 verification of downloaded models). ONNX models are data graphs (low code-execution risk) and onnxruntime is patched monthly by Microsoft. PaddlePaddle framework has had several CVEs in 2023-2024 (e.g. command/code injection, memory corruption in ops) [uncertain on 2025-2026 count] - another reason to prefer ONNX route. OCR input is rasterized images, so malicious-PDF risk sits in the PDF rasterizer (pypdfium2) rather than in OCR. Windows OCR inherits OS patching.",
+    "limitations": "RapidOCR/PaddleOCR return text lines and boxes but no PDF text layer, no layout reading order (unless PP-StructureV3/RapidLayout), one language model per run in Docling's integration; PP-OCRv6 is multilingual so pt+en in one pass is fine. Handwriting support limited compared with VLMs. PaddleOCR full stack (PaddlePaddle + PaddleX) is heavy, has dependency conflicts and no Windows arm64; default model download from Chinese CDNs. Windows.Media.Ocr: requires language pack (admin install), limited accuracy on low-quality scans, no tables/layout, max 10000 px images, line grouping sometimes poor; TextRecognizer only on NPU Copilot+ PCs (cannot be the default for all office PCs) and needs Windows App SDK/package identity.",
+    "build_vs_buy_score": "Use, do not build: integrating RapidOCR is ~1-3 days (raster -> OCR -> text layer); training own OCR is infeasible. Windows OCR is a zero-cost fallback requiring ~1 day of pywinrt glue.",
+    "pydef_role": "RapidOCR: USE as the preferred modern OCR engine alongside/instead of Tesseract - Apache-2.0 code and Apache-2.0 PP-OCRv6 weights, ONNX Runtime (MIT) CPU by default with optional DirectML/OpenVINO acceleration, x64+arm64 wheels, ~100 MB footprint; bundle PP-OCRv6 small (pt included) offline and expose it via an OCRmyPDF OCR-engine plugin or PYDEF's own text-layer writer. PaddleOCR 3: OPTIONAL/reference - use its official ONNX exports and PP-StructureV3 ideas, but avoid shipping PaddlePaddle runtime by default (size, no arm64, CVE history); could be an optional 'advanced layout' download. Windows.Media.Ocr: OPTIONAL zero-footprint fallback ('quick OCR' / screenshot-to-text, low-end PCs) using the installed pt-PT recognizer, with a check of AvailableRecognizerLanguages and guidance to install the language pack. Windows AI TextRecognizer: OPTIONAL accelerator on Copilot+ PCs only, behind feature detection (GetReadyState). Always ship models locally and disable automatic downloads for GDPR."
+  },
+  "sources": [
+    "https://github.com/PaddlePaddle/PaddleOCR/releases",
+    "https://www.paddleocr.ai/latest/en/version3.x/algorithm/PP-OCRv6/PP-OCRv6.html",
+    "https://www.paddleocr.ai/latest/en/version3.x/inference_deployment/local_inference/inference_engine.html",
+    "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx",
+    "https://github.com/RapidAI/RapidOCR/releases",
+    "https://github.com/RapidAI/RapidOCR/blob/main/python/MODEL_LICENSES.md",
+    "https://github.com/RapidAI/RapidOCR/blob/main/python/rapidocr/default_models.yaml",
+    "https://github.com/RapidAI/RapidOCR/issues/739",
+    "https://pypi.org/project/rapidocr/",
+    "https://pypi.org/project/onnxruntime/",
+    "https://docling-project.github.io/docling/concepts/OCR/",
+    "https://learn.microsoft.com/en-us/windows/ai/apis/text-recognition",
+    "https://learn.microsoft.com/en-us/windows/ai/apis/imaging-api-ref",
+    "https://learn.microsoft.com/en-us/windows/powertoys/text-extractor",
+    "https://pypi.org/project/winrt-Windows.Media.Ocr/",
+    "https://pypi.org/project/winocr/"
+  ],
+  "uncertain": [
+    "transitive_license_risk",
+    "language_support_pt",
+    "windows_support",
+    "api_maturity",
+    "packaging_footprint",
+    "model_footprint",
+    "offline_privacy",
+    "accuracy_benchmark",
+    "security_posture"
+  ]
+}

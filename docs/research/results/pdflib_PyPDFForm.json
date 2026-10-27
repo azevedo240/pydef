@@ -1,0 +1,72 @@
+{
+  "basic_info": {
+    "name": "pdf-lib (JS) + PyPDFForm (Python)",
+    "category": "forms/creation libraries (AcroForm fill and creation, image/drawn-signature embedding, PDF generation)",
+    "maintainer": "pdf-lib: Andrew Dillon (Hopding) - upstream dormant; maintained forks: @cantoo/pdf-lib (Cantoo) and @pdfme/pdf-lib (pdfme). PyPDFForm: Jinge Li (chinapandaman), single maintainer.",
+    "latest_version": "pdf-lib 1.17.1 (2021-11-06, no release since); @cantoo/pdf-lib 2.11.1 (Sept 2026); @pdfme/pdf-lib 6.2.8 (Oct 2026). PyPDFForm 6.0.1 (2026-10-15), 6.0.0 (2026-10-10), 5.6.0 (2026-09-12).",
+    "activity": "pdf-lib upstream: unmaintained (last push 2024-07, ~320 open issues) but still ~12.6M weekly npm downloads; @cantoo/pdf-lib ~1M weekly and actively maintained for Cantoo's product needs. PyPDFForm: very active (monthly releases, 1.2k stars, ~27k weekly downloads), frequent majors (v3 2025-05, v4 2025-11, v6 2026-10); single-maintainer risk."
+  },
+  "business_info": {
+    "license": "MIT (pdf-lib, @cantoo/pdf-lib, @pdfme/pdf-lib, PyPDFForm)",
+    "license_scope": "Code only, no models/runtime terms. pdf-lib optional @pdf-lib/fontkit (MIT). PyPDFForm runtime deps: pypdf (BSD-3-Clause), pikepdf (MPL-2.0, bundles qpdf Apache-2.0), reportlab (BSD-3-Clause), Pillow (MIT-CMU/HPND), fonttools (MIT), cryptography (Apache-2.0 OR BSD-3-Clause); CLI extras typer, jsonschema, PyYAML (MIT).",
+    "license_obligations": "Keep MIT notices; Apache/BSD notices for deps; MPL-2.0 (pikepdf) is file-level copyleft - only modified pikepdf source files would have to be published, unmodified use just requires notice and source availability of MPL files; include qpdf, Pillow, ReportLab notices. No user/revenue limits.",
+    "transitive_license_risk": "Low. No GPL/AGPL in the dependency trees; MPL-2.0 pikepdf is weak copyleft and commercial-friendly.",
+    "license_change_history": "No license changes; MIT from inception for both. Low risk.",
+    "can_be_sold": "Yes.",
+    "cost": "Free.",
+    "business_model_reference": "Community open source; no commercial tiers (pdfme offers a separate template product; Cantoo maintains its fork for its own edtech app)."
+  },
+  "technical_features": {
+    "capabilities": {
+      "render": "No (neither library renders).",
+      "annotate": "pdf-lib: draw text/shapes/images/SVG paths onto pages (content, not annotations), basic annotations via low-level API. PyPDFForm: 'Annotate PDFs' guide (adds annotations), draw text/images/lines.",
+      "page_ops": "pdf-lib: create, copy/insert/remove pages, merge/split documents. PyPDFForm: merge PDFs, extract pages.",
+      "text_edit": "No editing of existing text (only new drawn text).",
+      "forms": "pdf-lib: create and fill text, checkbox, radio, dropdown, option list, button fields; set fonts, update appearances, flatten form. PyPDFForm: inspect fields (JSON schema), fill text/checkbox/radio/dropdown/signature/image fields, create fields (text, checkbox, radio, dropdown, signature, image), restyle fields, read-only flags, embed form JavaScript; CLI create/inspect/update/fill with YAML/JSON data.",
+      "signatures": "Visual only: embed a drawn signature as PNG/JPEG (pdf-lib drawImage; PyPDFForm fills signature/image fields with images) and create empty signature fields. No cryptographic signing or validation in either.",
+      "ocr": "No.",
+      "conversion": "No (PDF generation from code only).",
+      "compare": "No.",
+      "redaction": "No."
+    },
+    "text_edit_depth": "None - overlay drawing only.",
+    "redaction_type": "None.",
+    "compare_capability": "None.",
+    "ai_capabilities": "None.",
+    "standards_compliance": "AcroForm per ISO 32000-1; no XFA upstream (cantoo fork adds XFA helpers); no PDF/A or PDF/UA output; no PAdES. pdf-lib rewrites the whole file on save (no incremental update), which invalidates existing digital signatures; PyPDFForm writes through pypdf/pikepdf with a full rewrite as well [uncertain].",
+    "pt_eid_integration": "None; can prepare empty signature fields to be signed later by pyHanko with Cartao de Cidadao/CMD.",
+    "language_support_pt": "pdf-lib standard fonts use WinAnsi encoding, which covers Portuguese accented letters (a-tilde, c-cedilla, etc.); other Unicode needs an embedded TTF via fontkit. PyPDFForm's built-in appearance generator (qpdf-based) is limited to ASCII, single-line text and no alignment - Portuguese accents require need_appearances=True (viewer generates) or registered fonts and must be tested.",
+    "language": "pdf-lib: TypeScript/JavaScript (browser, Node, Deno; usable in the PYDEF web UI). PyPDFForm: Python >= 3.11 (6.x).",
+    "windows_support": "pdf-lib: platform-independent JS. PyPDFForm: pure Python; dependencies ship Windows wheels (pikepdf, Pillow, cryptography, reportlab) for x64; arm64 wheel availability for all deps should be verified [uncertain].",
+    "api_maturity": "pdf-lib: clean, well-documented, stable API, but frozen with known unfixed bugs upstream; forks keep API compatibility. PyPDFForm: good mkdocs documentation and CLI, but frequent breaking majors and security fixes only for the latest version; v6 silently ignores removed kwargs (flatten, preserve_metadata).",
+    "process_model": "pdf-lib: in-process in the WebView (main thread or Web Worker). PyPDFForm: in-process Python library (or CLI subprocess); document objects are per-instance, no shared native state.",
+    "packaging_footprint": "pdf-lib minified bundle on the order of hundreds of KB plus ~1 MB fontkit if Unicode fonts are needed [uncertain] (npm unpacked 19 MB includes all builds). PyPDFForm itself is small, but pulls pikepdf, reportlab, Pillow, cryptography, fonttools, pypdf - roughly 25-40 MB in a PyInstaller/Nuitka bundle [uncertain] (pikepdf/Pillow often already present in PYDEF).",
+    "model_footprint": "N/A.",
+    "inference_runtime": "N/A.",
+    "offline_privacy": "100% local, no telemetry.",
+    "accuracy_benchmark": "N/A."
+  },
+  "market_positioning": {
+    "security_posture": "No known CVEs for pdf-lib, but the unmaintained upstream receives no parser hardening (malformed PDFs can hang/crash the JS thread). PyPDFForm supports only the latest release for security fixes; its parser dependency pypdf has had several DoS-type advisories in 2025-2026 fixed in newer versions [uncertain] - keep dependencies current.",
+    "limitations": "pdf-lib: upstream unmaintained, cannot open encrypted PDFs (forks add encryption), no incremental save, no rendering/text extraction, limited rich-text and complex-field support. PyPDFForm: ASCII-only generated appearances, no true flattening since v6 (readonly only), no crypto signatures, depends on viewer appearance regeneration, frequent API breaks, single maintainer.",
+    "build_vs_buy_score": "Low - mature free libraries cover filling, field creation and drawn-signature placement; medium effort for a visual form-designer UI on top.",
+    "pydef_role": "USE WITH CONDITIONS. PyPDFForm: backend engine for batch/template form filling, field creation (including signature/image fields) and CLI automation - verify Portuguese text appearance (use need_appearances or registered fonts) and flatten via pypdfium2 (FPDFPage_Flatten) if required. pdf-lib: optional in the web UI for client-side PDF generation and drawn-signature image stamping - prefer the maintained @cantoo/pdf-lib fork. Never use either on documents that already carry digital signatures (full rewrite breaks them); use incremental writers (pyHanko/pikepdf incremental, PDF.js save) instead. Real digital signing must come from pyHanko."
+  },
+  "sources": [
+    "https://github.com/Hopding/pdf-lib (last release v1.17.1, 2021-11-06)",
+    "https://github.com/cantoo-scribe/pdf-lib (actively maintained fork, encryption/SVG/XFA helpers)",
+    "https://www.npmjs.com/package/@pdfme/pdf-lib",
+    "https://github.com/chinapandaman/PyPDFForm/releases (v6.0.0, v6.0.1)",
+    "https://chinapandaman.github.io/PyPDFForm/v6.0/ and /v6.0/fill/",
+    "https://github.com/chinapandaman/PyPDFForm/blob/master/docs/news/2026-10-14.md (migration 5.6 -> 6.0, capability boundaries)",
+    "https://github.com/chinapandaman/PyPDFForm/blob/master/docs/basic.md (appearance stream limits: ASCII only)",
+    "https://pypi.org/project/PyPDFForm/ (dependencies)",
+    "https://api.npmjs.org/downloads/point/last-week/pdf-lib"
+  ],
+  "uncertain": [
+    "standards_compliance",
+    "windows_support",
+    "packaging_footprint",
+    "security_posture"
+  ]
+}

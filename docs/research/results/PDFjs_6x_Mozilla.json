@@ -1,0 +1,72 @@
+{
+  "basic_info": {
+    "name": "PDF.js / pdfjs-dist 6.x (Mozilla)",
+    "category": "viewer (rendering, annotation editing, form filling, page organization; JS + WASM, runs inside WebView2/Chromium)",
+    "maintainer": "Mozilla (Firefox built-in PDF viewer team; core maintainers include Calixte Denizet, Jonas Jenwald/Snuffleupagus, Tim van der Meij) plus community contributors",
+    "latest_version": "v6.4.299 (2026-10-03). 6.x line: 6.0.227 (2026-05-30), 6.1.200 (2026-06-27, merge improvements), 6.2.108 (2026-07-28, digital-signature verification framework + fix for CVE-2026-16633), 6.3.289 (2026-08-29), 6.4.299 (2026-10-03). Page reorganize/extract/merge landed across 5.4.x-5.7.x (Dec 2025-Apr 2026).",
+    "activity": "Very high: monthly releases, commits daily (last push 2026-10-24), ~54k GitHub stars, ~22.6M weekly npm downloads of pdfjs-dist. Ships inside Firefox (page reorganize in Firefox 150, merge in Firefox 151), so abandonment risk is negligible. Caveat: the roadmap follows Firefox needs; the generic viewer (web/) is a reference app, not a supported product, and new features are often off by default in the GENERIC build."
+  },
+  "business_info": {
+    "license": "Apache-2.0",
+    "license_scope": "All PDF.js code is Apache-2.0. Bundled third-party pieces: OpenJPEG WASM decoder (BSD-2-Clause), JBIG2 WASM decoder derived from PDFium (BSD-3-Clause), qcms color management (MIT), QuickJS WASM sandbox for form scripting (MIT), Brotli decoder (MIT), Adobe CMaps (BSD-3-Clause), standard fonts (Foxit fonts under Foxit's BSD-style license, Liberation Sans under SIL OFL-1.1). There are no model weights or runtime terms in pdfjs-dist; Firefox's local ML alt-text model exists only in the Firefox (MOZCENTRAL) build.",
+    "license_obligations": "Ship the Apache-2.0 LICENSE text and keep copyright notices; mark files you modify (Apache-2.0 section 4); include the BSD/MIT notices of the WASM decoders, QuickJS and qcms, and the OFL text for Liberation fonts in the third-party notices screen/file. No copyleft, no dynamic-linking requirements, no user/revenue limits. Do not use Mozilla/Firefox trademarks or logos in the product.",
+    "transitive_license_risk": "Low. No GPL/AGPL code in pdfjs-dist runtime files; build-time devDependencies are not shipped. Only check fonts/cmaps notices are included.",
+    "license_change_history": "Apache-2.0 since the project's start (2011-2012); no changes. Mozilla-governed, very low risk of relicensing.",
+    "can_be_sold": "Yes - can be embedded in a commercial closed-source product (attribution/notice only).",
+    "cost": "Free (open source). No paid tier.",
+    "business_model_reference": "Not a commercial product: non-profit Mozilla open source funded through Firefox. Competing commercial viewer SDKs (Apryse WebViewer, Nutrient/PSPDFKit, Foxit) sell per-seat/per-app licenses; PDF.js is the free baseline many of them are compared against."
+  },
+  "technical_features": {
+    "capabilities": {
+      "render": "Yes - canvas rendering in a Web Worker, text layer for selection/search, annotation layer, thumbnails, printing; experimental HWA/WebGPU flags.",
+      "annotate": "Yes - annotation editor: highlight and free-hand highlight, FreeText, ink drawing, stamp/image insertion (with alt text), comments with popups and a comment sidebar (enableComment); edits saved back into the PDF.",
+      "page_ops": "Yes since 2025-2026 - thumbnail sidebar with move/reorder (drag), delete, copy/cut/paste with undo, extract selected pages to a new PDF, merge another PDF (via '+' button or dropping onto thumbnails), insert an image as a new page; outlines, links, attachments and AcroForms are carried across merge/reorganize. In the GENERIC build the flags enableSplitMerge/enableMerge default to false and must be enabled by the integrator.",
+      "text_edit": "No editing of existing page text; only new FreeText annotations.",
+      "forms": "Fill AcroForm fields (text, checkbox, radio, choice) with appearance generation and save; Acrobat-JS form scripting in a QuickJS sandbox; partial XFA rendering (enableXfa). No form-field creation/designer.",
+      "signatures": "(a) Visual signature editor: drawn, typed or image signature placed as annotation (enableSignatureEditor; off by default in GENERIC). (b) Digital-signature verification UI and API (getSignatures/getSignatureData, Signature Properties panel) since 6.2.108, initial off-by-default version; in Firefox it verifies via NSS, but the GENERIC build ships no verifier (createSignatureVerifier returns null) - the integrator must implement verify(signature). Revocation checking not yet implemented. No digital signing.",
+      "ocr": "No.",
+      "conversion": "No (PDF only; save/print).",
+      "compare": "No.",
+      "redaction": "No."
+    },
+    "text_edit_depth": "None - only overlay via FreeText annotations; no content-stream text replacement, no reflow, no subset-font handling.",
+    "redaction_type": "None - PDF.js has no redaction; any black box drawn with annotation tools would be a visual overlay only. Real redaction must come from the Python backend (e.g. pypdfium2/pikepdf-based removal) or EmbedPDF's PDFium runtime.",
+    "compare_capability": "None.",
+    "ai_capabilities": "Only in Firefox: local ML alt-text suggestion for images added to a PDF (Firefox ML, MOZCENTRAL build). pdfjs-dist GENERIC ships a no-op/fake ML manager - no summarization, Q&A, translation or entity extraction. The text layer/PdfTextExtractor can feed an external AI service built by PYDEF.",
+    "standards_compliance": "Renders ISO 32000-1/32000-2 content broadly (plus partial XFA). Saves annotation/form changes via incremental update (writer.js incrementalUpdate), which keeps earlier signed revisions intact; reorganize/merge produces a new document. Signature verification parses CMS/PKCS#7 signatures and reports byte-range coverage and modifications after signing, but without revocation it is not PAdES/eIDAS-grade validation. No PDF/A or PDF/UA validation or generation.",
+    "pt_eid_integration": "None natively. Feasible pattern: implement createSignatureVerifier() in PYDEF to call a Python backend (pyHanko, MIT) that validates PAdES and checks EU trusted lists; Cartao de Cidadao / CMD signing must be done in the Python backend, with PDF.js only displaying the result.",
+    "language_support_pt": "UI localized via Fluent with pt-PT and pt-BR locales; renders and searches Portuguese text correctly. No OCR/NER (not applicable).",
+    "language": "JavaScript (ES modules) with TypeScript typings; WASM for JPX/JBIG2/qcms/QuickJS. No Python binding (use from the web UI layer).",
+    "windows_support": "Platform-independent: runs in WebView2 (Edge/Chromium, preinstalled on Windows 11) on x64 and arm64, or in Electron/Tauri/pywebview. Modern builds require recent JS features; a legacy build is provided for older engines.",
+    "api_maturity": "Core display API (getDocument, render, getTextContent, annotationStorage, saveDocument) is mature and widely used. The viewer components and especially the annotation editor/page-organization/signature APIs are internal to web/ and change between releases; customization usually means forking or wrapping the reference viewer. Documentation is limited (examples + JSDoc); behavior is learned from source.",
+    "process_model": "In-process in the WebView: main thread for UI, Web Worker for parsing/rendering; form scripts sandboxed in QuickJS WASM. No native code, no thread-safety concerns for the host; Python backend communicates via the app bridge.",
+    "packaging_footprint": "pdfjs-dist is ~35 MB unpacked on npm (modern + legacy builds, source maps, cmaps, standard fonts, wasm); the files actually shipped in an app are roughly 5-10 MB [uncertain]. No extra runtime on Windows 11 (WebView2 is present). Bundles as static assets with PyInstaller/Nuitka/MSIX without special handling.",
+    "model_footprint": "N/A (no models in pdfjs-dist).",
+    "inference_runtime": "N/A (Firefox ML exists only inside Firefox).",
+    "offline_privacy": "100% local processing; no telemetry in pdfjs-dist (telemetry hooks exist only in the Firefox build). GDPR-friendly.",
+    "accuracy_benchmark": "N/A (not an OCR/AI component). Rendering fidelity is good but generally considered slightly below PDFium/Acrobat on complex documents [uncertain]."
+  },
+  "market_positioning": {
+    "security_posture": "Memory-safe JS reduces RCE risk but JS-injection bugs occur: CVE-2024-4367 (FontMatrix arbitrary JS, fixed 4.2.67) and CVE-2026-16633 (arbitrary JS execution when enableScripting is on without CSP, CVSS4 8.6, fixed 6.2.108, advisory GHSA-hq66-cqwq-w95j). 6.4.299 fixed a CPU DoS in text-field auto-sizing; viewer.html now ships a Content-Security-Policy. Fix cadence is fast (monthly). For PYDEF: pin >= 6.2.108, set a strict CSP, keep isEvalSupported=false, and consider enableScripting=false.",
+    "limitations": "No real redaction, no text editing, no OCR, no compare, no digital signing, no form designer. Signature verification needs a custom verifier and lacks revocation; many new features (split/merge, signature editor, comments, verification) are off by default in the GENERIC build and live in non-public viewer code, so upgrades can break customizations. Page reorganization writes a new file (would invalidate existing signatures) [uncertain]. Rendering of very large/complex PDFs is slower than native PDFium; rendering differs slightly from the PDFium-based Python backend (coordinates/fonts).",
+    "build_vs_buy_score": "Low effort for Reader+ (view/search/print, annotate, comments, fill forms, drawn signatures, reorganize/merge/extract): mostly configuration, flag enabling and theming. Medium for a production signature-verification panel (custom verifier backed by pyHanko). High for anything beyond (redaction, text editing) - not provided.",
+    "pydef_role": "USE - recommended default front-end viewer for the 'Reader+' tier. Coverage check against Reader+: viewing/search/print (yes), annotations and comments (yes), AcroForm filling (yes), drawn/typed signatures (yes, flag), page reorganize/delete/extract/merge/insert image page (yes since 5.4-6.x, flags), signature validation display (yes, but PYDEF must supply the verifier via Python/pyHanko and EU trusted lists). Not covered and must come from other components: real redaction, text editing, OCR (OCRmyPDF + pypdfium2), digital signing with Cartao de Cidadao/CMD (pyHanko), compare. Apache-2.0 with Mozilla backing makes it the lowest-risk choice; pin versions and wrap the viewer to isolate internal API churn. Keep EmbedPDF as the alternative if in-viewer true redaction and identical PDFium rendering become priorities."
+  },
+  "sources": [
+    "https://github.com/mozilla/pdf.js/releases (v5.4.x - v6.4.299 release notes)",
+    "https://github.com/mozilla/pdf.js/pull/21247 (Digital Signature and Certificate verification, merged 2026-06-30, off by default)",
+    "https://github.com/mozilla/pdf.js/blob/master/web/external_services.js (GENERIC build has no portable signature verifier)",
+    "https://github.com/mozilla/pdf.js/blob/master/web/app_options.js (enableSplitMerge, enableMerge, enableComment, enableSignatureEditor, enableSignatureVerification defaults)",
+    "https://github.com/mozilla/pdf.js/tree/master/external (openjpeg, jbig2, qcms, quickjs, brotli, standard_fonts licenses)",
+    "https://aphnetworks.com/news/31615-firefox-150-turns-its-pdf-viewer-real-pdf-editor",
+    "https://itsfoss.com/firefox-pdf-merge.md",
+    "https://advisories.gitlab.com/npm/pdfjs-dist/CVE-2026-16633/",
+    "https://www.wiz.io/vulnerability-database/cve/cve-2026-16633",
+    "https://www.npmjs.com/package/pdfjs-dist"
+  ],
+  "uncertain": [
+    "packaging_footprint",
+    "accuracy_benchmark",
+    "limitations"
+  ]
+}

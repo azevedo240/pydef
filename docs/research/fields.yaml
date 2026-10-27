@@ -1,0 +1,108 @@
+fields:
+  basic_info:
+  - name: name
+    description: Nome do projeto/produto
+    detail_level: brief
+  - name: category
+    description: Papel técnico (motor, viewer, OCR, conversão, assinatura, plataforma, concorrente)
+    detail_level: brief
+  - name: maintainer
+    description: Organização ou autor que mantém o projeto
+    detail_level: brief
+  - name: latest_version
+    description: Última versão e data (desde 2025)
+    detail_level: brief
+  - name: activity
+    description: Ritmo de releases/commits, comunidade, risco de abandono
+    detail_level: moderate
+  business_info:
+  - name: license
+    description: Licença do código (SPDX)
+    detail_level: brief
+  - name: license_scope
+    description: Licença do código vs. dos pesos/modelos vs. termos do runtime/CLI
+    detail_level: moderate
+  - name: license_obligations
+    description: Obrigações concretas (atribuição, NOTICE, ligação dinâmica LGPL, limites de utilizadores/receita)
+    detail_level: moderate
+  - name: transitive_license_risk
+    description: Dependências AGPL/GPL escondidas (Ghostscript, PyMuPDF, etc.)
+    detail_level: moderate
+  - name: license_change_history
+    description: Mudanças de licença recentes e risco de mudança futura
+    detail_level: brief
+  - name: can_be_sold
+    description: Veredicto - pode ser integrado num produto vendido? (sim / com condições / não)
+    detail_level: brief
+  - name: cost
+    description: Custo (gratuito, licença comercial, subscrição)
+    detail_level: brief
+  - name: business_model_reference
+    description: Para concorrentes - open-core, perpétua, subscrição, limites, preço
+    detail_level: moderate
+  technical_features:
+  - name: capabilities
+    description: Matriz render / annotate / page_ops / text_edit / forms / signatures / ocr / conversion / compare / redaction
+    detail_level: detailed
+  - name: text_edit_depth
+    description: nenhum / sobreposição / substituição no fluxo de conteúdo / refluxo; tratamento de fontes em subconjunto
+    detail_level: moderate
+  - name: redaction_type
+    description: Remoção real vs. sobreposição visual; limpeza de metadados e texto oculto
+    detail_level: brief
+  - name: compare_capability
+    description: Diferenças de texto, visuais ou estruturais; relatório exportável
+    detail_level: brief
+  - name: ai_capabilities
+    description: Resumo, P&R com citações, tradução, extração de entidades, sugestões de redação
+    detail_level: moderate
+  - name: standards_compliance
+    description: PDF/A, PDF/UA, PAdES (B-B..B-LTA), eIDAS, ISO 32000-2; validação vs. geração
+    detail_level: moderate
+  - name: pt_eid_integration
+    description: Cartão de Cidadão, CMD/SCMD, CSC remoto, TSA, listas de confiança da UE
+    detail_level: moderate
+  - name: language_support_pt
+    description: Qualidade em português de Portugal (OCR, NER, NIF/IBAN/moradas)
+    detail_level: brief
+  - name: language
+    description: Linguagem e bindings (Python, JS/WASM, Rust, Java, C++)
+    detail_level: brief
+  - name: windows_support
+    description: Suporte Windows (x64/arm64), requisitos
+    detail_level: brief
+  - name: api_maturity
+    description: Qualidade e estabilidade da API, documentação
+    detail_level: moderate
+  - name: process_model
+    description: Dentro do processo (PyO3/WASM) vs. sidecar (CLI/HTTP); segurança de threads
+    detail_level: moderate
+  - name: packaging_footprint
+    description: Tamanho no instalador, JRE/WebView2, PyInstaller/Nuitka/MSIX
+    detail_level: moderate
+  - name: model_footprint
+    description: Para IA/OCR - parâmetros, download, RAM/VRAM, GPU/NPU, desempenho só CPU
+    detail_level: moderate
+  - name: inference_runtime
+    description: ONNX Runtime, OpenVINO, llama.cpp, PyTorch, Paddle, Windows ML
+    detail_level: brief
+  - name: offline_privacy
+    description: 100% local? Telemetria? Fluxo de dados (RGPD)
+    detail_level: brief
+  - name: accuracy_benchmark
+    description: Resultados em benchmarks (OmniDocBench, olmOCR-Bench...) e fonte
+    detail_level: brief
+  market_positioning:
+  - name: security_posture
+    description: CVEs recentes, ritmo de correções, risco com PDFs maliciosos
+    detail_level: brief
+  - name: limitations
+    description: Limitações conhecidas relevantes para o PYDEF
+    detail_level: moderate
+  - name: build_vs_buy_score
+    description: Esforço para construir vs. licenciar a funcionalidade
+    detail_level: brief
+  - name: pydef_role
+    description: Papel recomendado na arquitetura do PYDEF (usar / opcional / referência / evitar) e porquê
+    detail_level: detailed
+uncertain: []

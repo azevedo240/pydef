@@ -1,0 +1,49 @@
+{
+  "basic_info": {
+    "name": "Apache PDFBox 3.x (pdfbox, fontbox, xmpbox, preflight, pdfbox-tools) - used as a Java sidecar",
+    "category": "Engine (low-level PDF creation/editing, text extraction, rendering, AcroForm, digital-signature plumbing, PDF/A-1b preflight)",
+    "maintainer": "Apache Software Foundation - Apache PDFBox PMC (long-standing committers such as Tilman Hausherr, Andreas Lehmkuehler, Maruan Sahyoun).",
+    "latest_version": "3.0.8 (2026-07-11). Earlier 2025-2026 releases: 3.0.7 (2026-03-09), 3.0.6 (2025-10-16), 3.0.5 and 3.0.4 in 2025 [uncertain exact dates]. Legacy branch 2.0.37 (2026-07-15). 4.0 is in development on trunk, not released. JBIG2 ImageIO plugin 3.0.5 (2026-05-20).",
+    "activity": "Steady, mature ASF project: 2-3 maintenance releases per year on 3.0.x plus parallel 2.0.x security/bug releases, active JIRA and mailing lists. Very low abandonment risk (ASF governance, used by Stirling-PDF, Apache Tika, EU DSS, many enterprises)."
+  },
+  "business_info": {
+    "license": "Apache-2.0",
+    "license_scope": "Code only. Optional dependencies: Bouncy Castle (MIT) for public-key encryption and signing examples; commons-logging (Apache-2.0); JBIG2 ImageIO plugin (Apache-2.0); jai-imageio-jpeg2000 (BSD-3 with a nuclear-facility disclaimer) for JPEG 2000 decoding; Java runtime (e.g. Eclipse Temurin/OpenJDK GPL-2.0 with Classpath Exception - redistributable in a commercial installer).",
+    "license_obligations": "Ship LICENSE and NOTICE files (PDFBox NOTICE includes third-party attributions such as Adobe AFM/glyph-list and ICC profile notices), state modifications if PDFBox is patched. Bouncy Castle MIT notice. OpenJDK GPL+CE: no copyleft on the application, include its license/notice files when bundling a JRE. No user or revenue limits.",
+    "transitive_license_risk": "Low. Core PDFBox has no GPL/AGPL deps. Caveats: EU DSS (common PAdES stack built on PDFBox) is LGPL-2.1 - acceptable via separate jars but adds obligations; avoid iText (AGPL) and Ghostscript (AGPL) companions; jai-imageio-jpeg2000 carries a non-standard BSD clause (review before bundling; alternative is OpenJPEG-based decoding elsewhere).",
+    "license_change_history": "Always Apache-2.0 (ASF project); no change risk.",
+    "can_be_sold": "Yes",
+    "cost": "Free (open source).",
+    "business_model_reference": "N/A (ASF community project)."
+  },
+  "technical_features": {
+    "capabilities": "render: yes - PDFRenderer (Java2D) to images/printing; slower and slightly less faithful than PDFium on complex files. annotate: yes - full PDAnnotation model (create/modify/flatten, appearance stream construction for several types). page_ops: yes - PDFMergerUtility (merge with AcroForm/outline handling), Splitter, import/remove/rotate pages, page boxes, outlines, page labels, overlay/watermark (Overlay class). text_edit: low-level only - PDFStreamParser and ContentStreamWriter for token-level content-stream rewriting, PDFont.encode to compute charcodes, PDType0Font.load with subsetting for new text; no high-level replace-text API. forms: yes - AcroForm filling, field creation, appearance generation, flattening, FDF/XFDF import/export; XFA only as raw data (no rendering). signatures: yes (plumbing) - PDSignature, external signing interface, incremental saves (saveIncremental/saveIncrementalForExternalSigning), DocMDP/FieldMDP, examples for CMS signing with Bouncy Castle, timestamping (TSA), visible signatures, LTV (AddValidationInformation creates DSS/VRI); validation and full PAdES profiles left to the application or EU DSS. ocr: none (pair with Tesseract). conversion: text extraction (PDFTextStripper, by-area), image extraction, image-to-PDF, PDF debugger; no Office conversion. compare: none. redaction: none built-in (implementable by removing content-stream operators/images; must also clean annotations, metadata, hidden text). encryption: RC4/AES-128/AES-256 password and public-key (certificate) security, permissions. Also: XMP (xmpbox), embedded files, optional content, fonts (fontbox TrueType/CFF/Type1 parsing).",
+    "text_edit_depth": "Content-stream substitution possible at token level (Tj/TJ operands) when the existing font's encoding contains the needed glyphs (PDFont.encode throws or reports missing glyphs otherwise); new text can be added with a newly embedded subset font. No reflow. Stirling-PDF uses PDFBox server-side to encode Unicode to charcodes for its PDFium-WASM editor and to build a PDF-to-JSON-to-PDF editing pipeline, which demonstrates the practical approach and its subset-font limits.",
+    "redaction_type": "No native redaction; true removal must be coded (delete/replace text-showing operators and image XObjects within regions, flatten/remove annotations, strip XMP/Info, embedded files, JavaScript). Overlay-only redaction is easy but insecure.",
+    "compare_capability": "None.",
+    "ai_capabilities": "None.",
+    "standards_compliance": "PDF 1.x and partial PDF 2.0 (ISO 32000-2) read/write. Preflight module validates PDF/A-1b only (no PDF/A-2/3/4 or PDF/UA - use veraPDF, which is GPL/MPL dual, for broader validation). Can generate PDF/A-conformant files if the application embeds fonts, OutputIntent and XMP correctly (examples provided). PAdES: provides the low-level building blocks (signature dictionary, ByteRange, incremental update, DSS for LTV, document timestamps) to create B-B through B-LTA, but conformance depends on the CMS/CAdES code (Bouncy Castle or EU DSS); no built-in eIDAS validation.",
+    "pt_eid_integration": "None built-in. Possible via Java: PKCS#11 (SunPKCS11 with the Portuguese Cartao de Cidadao middleware pteidlib/Autenticacao.gov) or Windows-MY keystore for the CC certificate; CMD/SCMD and CSC remote signing via external-signing interface (hash sent to remote service) - integration code must be written; TSA via RFC 3161 example code; EU trusted lists via EU DSS (LGPL).",
+    "language_support_pt": "Not applicable to linguistic quality; Unicode text extraction handles Portuguese diacritics when ToUnicode maps are correct.",
+    "language": "Java (Java 8+ for 3.0.x); usable from Python via a sidecar (CLI pdfbox-app.jar, small HTTP/JSON-RPC service) or JPype/Py4J; .NET ports exist but are third-party.",
+    "windows_support": "Runs on any Windows x64/arm64 JRE (Java 8+; recommend Java 17/21 LTS).",
+    "api_maturity": "Very mature, stable 3.0 API (breaking changes vs 2.0 documented in a migration guide, e.g. Loader.loadPDF, RandomAccessRead); extensive examples module, FAQ and mailing list; Javadoc complete. Some areas (signing, PDF/A, redaction) rely on example code rather than finished APIs.",
+    "process_model": "Recommended as an out-of-process Java sidecar (CLI per job or a long-running local HTTP/JSON-RPC service bound to localhost) to isolate crashes/OOM on malicious files and keep the Python backend clean. PDDocument instances are not thread-safe; use one document per thread. In-process options: JPype (starts a JVM inside Python) or GraalVM native-image (possible with configuration; AWT/rendering on Windows complicates native-image) [uncertain].",
+    "packaging_footprint": "pdfbox-app 3.0.x jar about 10-12 MB (or pdfbox+fontbox+xmpbox ~5-6 MB) plus optional Bouncy Castle (~8 MB) [uncertain]; a jlink-trimmed JRE (java.base, java.desktop, java.xml, jdk.crypto) adds roughly 40-70 MB; installer can embed it privately (no system Java needed); compatible with MSIX/Inno Setup next to a PyInstaller/Nuitka-built Python app.",
+    "model_footprint": "Not applicable.",
+    "inference_runtime": "Not applicable.",
+    "offline_privacy": "100% local; no telemetry.",
+    "accuracy_benchmark": "Not applicable; PDFBox is commonly used as a text-extraction baseline in document-AI benchmarks (lower layout accuracy than ML-based parsers)."
+  },
+  "market_positioning": {
+    "security_posture": "CVE-2026-23907 (CVSS 5.3, path traversal CWE-22 in the ExtractEmbeddedFiles example, affecting 2.0.24-2.0.35 and 3.0.0-3.0.6 per NVD; fixed in 3.0.7) and its incomplete-fix follow-up CVE-2026-33929 (prefix-matching path check; fixed in 3.0.8/2.0.37). Both are in example code, relevant only if copied into production. Historic DoS/OOM issues on malformed PDFs (e.g. 2021 CVEs) have been fixed; Java memory safety reduces RCE risk. Use 3.0.8+, set memory limits (MemoryUsageSetting / -Xmx) and timeouts for untrusted files.",
+    "limitations": "Requires a JRE (installer size, startup latency ~0.5-1 s per CLI call unless a resident service is used); rendering slower than PDFium; no OCR, compare, Office conversion or built-in redaction; Preflight limited to PDF/A-1b; signing/PAdES/LTV require custom code or EU DSS; no high-level text replace; XFA not rendered; 4.0 will bring API changes.",
+    "build_vs_buy_score": "Use (free) for forms, low-level edits and signing plumbing - moderate integration effort (sidecar protocol, JRE packaging); building PAdES signing on top of PDFBox + Bouncy Castle is moderate effort, cheaper than commercial SDKs.",
+    "pydef_role": "OPTIONAL (strong candidate sidecar). Use a bundled jlink JRE + PDFBox 3.0.8 service for tasks where the Python stack is weak: AcroForm creation/filling with reliable appearance generation and flattening, font encoding for text editing (PDFont.encode / subset embedding, as Stirling-PDF does), PDF/A-1b preflight, incremental-save signing pipeline (with Bouncy Castle or EU DSS for PAdES B-B..B-LTA, CC via PKCS#11, CMD/CSC via external signing) and DSS/LTV augmentation. Keep PDFium for rendering and pikepdf for page operations; if the team prefers a pure-Python product, pyHanko (MIT) can cover signing and PDFBox can be dropped. Do not copy the ExtractEmbeddedFiles example; pin >= 3.0.8 and run the sidecar on localhost with job isolation and memory limits."
+  },
+  "uncertain": [
+    "latest_version",
+    "process_model",
+    "packaging_footprint"
+  ]
+}
